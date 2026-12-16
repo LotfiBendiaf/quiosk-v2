@@ -1,0 +1,100 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maquette A · Test marché</title><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--ink:#1a0e12;--pn:#241318;--line:#4a2a30;--cu:#b87333;--cu2:#e8b98a;--iv:#f6ece2;--mu:#c8a99f}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--iv);font:14px/1.5 Inter,sans-serif}
+h1,h2,.logo,.ct,.pr,.kp b,.li b{font-family:'Cormorant Garamond',serif;font-weight:600;margin:0}
+header{position:sticky;top:0;z-index:5;background:#1a0e12ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd{max-width:1240px;margin:auto;padding:16px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:24px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;background:0;border:0;color:var(--iv)}
+nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:0;border:0;color:#e6cfc4;padding:9px 14px;border-radius:99px;font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+nav button.on,nav button:hover{background:#ffffff14;color:var(--cu2)}
+main{max-width:1240px;margin:auto;padding:28px 24px 60px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:clamp(38px,5vw,60px);line-height:1.02}h2{font-size:28px}
+.pn{background:var(--pn);border:1px solid var(--line);border-radius:20px;padding:24px}
+.cu,.gh{border-radius:99px;padding:10px 16px;font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.cu{background:linear-gradient(135deg,var(--cu2),var(--cu));color:#2b1208;border:0}
+.gh{background:0;color:var(--iv);border:1px solid #8a5a62}.gh:hover{border-color:var(--cu2);color:var(--cu2)}
+.ey{color:var(--cu2);font-size:11px;letter-spacing:.3em;text-transform:uppercase}
+.tl{font:italic 500 20px 'Cormorant Garamond',serif;color:var(--cu2);margin:4px 0 12px}
+.mu{color:var(--mu)}.fx{flex:1}.mt{margin-top:12px}.fl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.cd{display:flex;flex-direction:column;align-items:flex-start}.cd .fl{width:100%}
+.cvl{width:100%;border-radius:12px;display:grid;place-items:center;text-align:center;padding:12px;font:600 24px/1.1 'Cormorant Garamond',serif;color:#fff}
+.ct{font-size:22px;margin-top:2px}.pr{font-size:22px;color:var(--cu2);white-space:nowrap}
+.tg{padding:3px 10px;border-radius:99px;font-size:11px;border:1px solid var(--cu);color:var(--cu2)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cu2),var(--cu))}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.li b{display:block;font-size:19px}
+.kps{display:flex;gap:14px;flex-wrap:wrap}.kp{flex:1;min-width:170px}.kp b{display:block;font-size:34px;color:var(--cu2)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mu);font-size:11px;letter-spacing:.12em;text-transform:uppercase}td,th{padding:10px 8px;border-top:1px solid var(--line)}
+.rd{background:#f6ece2;color:#2b1a1e;font-family:'Cormorant Garamond',serif;line-height:1.8;padding:36px clamp(20px,6vw,64px)}.rd h4{font-size:1.5em;margin:0 0 14px}.rd p{margin:0 0 14px}
+.rdb{padding:0;overflow:hidden}.bar2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 22px}
+.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--cu2);color:#2b1208;padding:12px 20px;border-radius:99px;font-weight:600;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1}
+footer{text-align:center;color:var(--mu);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:24px}
+input,select{background:#1a0e12;color:var(--iv);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;width:100%}label{display:block;color:var(--mu);font-size:12px;margin:12px 0 4px}.bl{filter:blur(5px);user-select:none}</style></head><body>
+<header><div class="hd"><button class="logo">Maison du Livre</button><nav></nav></div></header><main id="app"></main><footer>Maison du Livre · Maquette A · Test marché · données fictives</footer><div id="toast" role="status"></div>
+<script>const NAV=[['home','Accueil'],['kiosque','Kiosque du Jour'],['comptoir','Le Comptoir'],['salon','Mon Salon'],['pass','Pass'],['auteurs','Espace auteurs'],['dash','Le pouls']];
+const $=s=>document.querySelector(s),V={};
+const S={ch:0,pass:'',cart:null,step:0,pm:'CIB',auth:[],v:'home',tab:'Livres',cur:'Les Rues d’Alger',fs:21,night:0,fav:0,own:[{t:'Les Rues d’Alger',k:'Livre',p:38,pr:1200,d:'12/11'},{t:'Culture et Société',k:'Magazine',p:72,pr:600,d:'20/11'}]};
+const press=[['Journal du Jour','Quotidien','1 décembre · édition du matin'],['Édition Régionale','Actualité','Reportages et analyses'],['Flash Sport','Sport','Résultats et interviews'],['Éco du Matin','Économie','Marchés et entreprises'],['Culture Express','Culture','Livres, cinéma, musique'],['Santé Pratique','Santé','Conseils et prévention']];
+const books=[['Les Rues d’Alger','Roman · A. Belkacem',1200],['Mémoire de la Méditerranée','Essai · Éd. Carthage',2500],['Le Voyage de Yasmine','Jeunesse · N. Haddad',900]];
+const mags=[['Culture et Société','Mensuel · novembre',600],['Éco Maghreb','Hebdomadaire',800],['Sciences Aujourd’hui','Mensuel',700]];
+const G=['#5c2438,#2a0f18','#7a3b1e,#33160c','#4a2a35,#1e1015'];
+const own=t=>S.own.some(o=>o.t===t),money=n=>n.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' DA';
+const cov=(t,i,h)=>`<div class="cvl" style="height:${h}px;background:linear-gradient(160deg,${G[i%3]})">${t}</div>`;
+const pcard=(x,i)=>`<div class="pn cd">${cov(x[0],i,130)}<div class="ey mt">${x[1]}</div><span class="ct">${x[0]}</span><span class="mu">${x[2]}</span><button class="gh mt" data-read="${x[0]}">Lire gratuitement</button></div>`;
+const scard=(x,i)=>`<div class="pn cd">${cov(x[0],i,170)}<div class="ey mt">${x[1]}</div><span class="ct">${x[0]}</span><div class="fl mt"><span class="pr fx">${money(x[2])}</span><button class="gh" data-read="${x[0]}">Extrait</button>${own(x[0])?'<span class="tg">Acheté</span>':`<button class="cu" data-buy="${x[0]}">Acheter</button>`}</div></div>`;
+const head=(e,t,l)=>`<div><div class="ey">${e}</div><h1>${t}</h1><div class="tl">${l}</div></div>`;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+V.kiosque=()=>head('Presse · Offert','Le Kiosque du Jour','L’actualité, offerte chaque matin.')+`<div class="grid">${press.map(pcard).join('')}</div><div class="pn fl"><span class="ey">Envie d’aller plus loin ?</span><span class="mu fx">Le Comptoir réunit livres et magazines, à l’unité.</span><button class="cu" data-v="comptoir">Entrer au comptoir</button></div>`;
+V.comptoir=()=>head('Livres et magazines · À l’unité','Le Comptoir','Ce qu’on aime, on le garde.')+`<div class="fl"><button class="${S.tab=='Livres'?'cu':'gh'}" data-tab="Livres">Livres</button><button class="${S.tab=='Magazines'?'cu':'gh'}" data-tab="Magazines">Magazines</button></div><div class="grid">${(S.tab=='Livres'?books:mags).map(scard).join('')}</div>`;
+const kp=(b,l)=>`<div class="pn kp"><b>${b}</b><span class="mu">${l}</span></div>`;
+const tb=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const tgs=t=>`<span class="tg">${t}</span>`;
+const dh=(e,x)=>`<div><div class="ey">${e}</div><h1>Le pouls de la Maison</h1><div class="tl">Qui lit, qui achète, qui revient.</div><span class="mu">Données fictives de démonstration${x||''}</span></div>`;
+V.home=()=>`<div class="pn" style="padding:clamp(24px,5vw,48px)"><div class="ey">Maison du Livre · Version test</div><h1 style="margin:12px 0">Lisez le monde chaque matin.<br>Gardez les livres qui vous marquent.</h1><p class="mu" style="max-width:600px;margin:0 0 20px">La presse est offerte. Livres et magazines s’achètent à l’unité. Votre salon de lecture vous attend, sur téléphone comme sur tablette.</p><div class="fl"><button class="cu" data-v="kiosque">Ouvrir le kiosque</button><button class="gh" data-v="comptoir">Entrer au comptoir</button></div></div>
+<div class="cols"><div class="pn"><div class="ey">Presse · Offert</div><h2>Le Kiosque du Jour</h2><div class="tl">L’actualité, offerte chaque matin.</div>${press.slice(0,3).map(x=>`<div class="li"><div class="fx"><b>${x[0]}</b><span class="mu">${x[1]}</span></div><button class="gh" data-read="${x[0]}">Lire</button></div>`).join('')}</div>
+<div class="pn"><div class="ey">Livres et magazines · À l’unité</div><h2>Le Comptoir</h2><div class="tl">Ce qu’on aime, on le garde.</div>${[books[0],mags[0],books[1]].map(x=>`<div class="li"><div class="fx"><b>${x[0]}</b><span class="pr" style="font-size:18px">${money(x[2])}</span></div>${own(x[0])?tgs('Acheté'):`<button class="cu" data-buy="${x[0]}">Acheter</button>`}</div>`).join('')}</div>
+<div class="pn"><div class="ey">Livres et magazines · Lecture</div><h2>Mon Salon</h2><div class="tl">Reprenez là où vous vous êtes arrêté.</div>${S.own.map(x=>`<div class="li"><div class="fx"><b>${x.t}</b><span class="mu">${x.p}%</span>${bar(x.p)}</div><button class="gh" data-read="${x.t}">Reprendre</button></div>`).join('')}</div></div>
+<div class="pn fl" style="gap:32px"><span class="ey">Ce que ce test mesure</span><span>1 · Qui lit le Kiosque</span><span>2 · Qui passe au Comptoir</span><span>3 · Qui revient au Salon</span><button class="gh" data-v="dash" style="margin-left:auto">Voir le tableau de bord</button></div>`;
+V.dash=()=>dh('Version test · 30 derniers jours')+`<div class="kps">${kp('2 480','Visiteurs')+kp('910','Lecteurs du Kiosque')+kp('74','Acheteurs du Comptoir')+kp('52','Lecteurs du Salon')+kp('8,1 %','Du Kiosque au Comptoir')}</div>
+<div class="cols"><div class="pn"><h2>Le parcours client</h2><p class="mu">Visiteurs · 100 %</p>${bar(100)}<p class="mu">Kiosque du Jour · 37 %</p>${bar(37)}<p class="mu">Comptoir · 3 %</p>${bar(3)}<p class="mu">Salon · 2 %</p>${bar(2)}</div>
+<div class="pn"><h2>Ce qui se lit, ce qui se vend</h2>${tb(['Titre','Espace','Lectures','Achats'],[['Journal du Jour','Presse','420','–'],['Les Rues d’Alger','Livre','260','41'],['Culture et Société','Magazine','180','19'],['Le Voyage de Yasmine','Livre','150','22']])}</div></div>
+<div class="pn"><h2>Derniers clients</h2>${tb(['Client','Statut','Dernière lecture','Achats'],[['Client 1042',tgs('Lecteur du Kiosque'),'Journal du Jour','0'],['Client 1041',tgs('Acheteur'),'Les Rues d’Alger','1'],['Client 1040',tgs('Acheteur et lecteur du Salon'),'Culture et Société','2']])}</div>`;
+const FB=[['Lecture',['Contenu de démonstration pour ce titre.','Dans la version développée, le fichier fourni par l’éditeur ou l’auteur s’affichera ici.']]];
+const BK={'Les Rues d’Alger':[['L’aube',['Le matin se levait doucement sur la ville. Dans les rues encore calmes, les premières lumières dessinaient les façades.','Samir ouvrit les volets et respira l’odeur du pain chaud qui montait de la boulangerie voisine.']],['Le marché',['Au marché, chaque étal racontait une histoire. Les marchands s’interpellaient, les enfants couraient entre les cageots.','Il y croisa un vieil homme qui vendait des livres d’occasion, empilés comme des briques.']],['Le départ',['Le soir, la ville changeait de visage. Les terrasses s’allumaient et les conversations montaient avec la musique.','Samir comprit alors qu’il ne partirait pas sans avoir tout raconté.']]],
+'Mémoire de la Méditerranée':[['Introduction',['La mer a toujours été une route avant d’être une frontière. Ce livre suit les échanges qui ont relié ses rives.','Chaque port y apparaît comme une porte, et chaque marchandise comme une rencontre.']],['Des ports et des routes',['Des siècles durant, les navires ont transporté les épices, les idées et les langues.','Comprendre ces routes, c’est comprendre pourquoi nos cultures se ressemblent autant.']]],
+'Le Voyage de Yasmine':[['Le départ',['Yasmine avait un petit sac, une carte froissée et une grande envie de voir la mer.','« Pars avec le vent de l’aube », lui dit sa grand-mère en glissant un gâteau dans sa poche.']],['La mer',['Au bout du chemin, la mer s’étendait comme une feuille de papier bleu.','Yasmine comprit que le plus beau des voyages commence par un premier pas.']]],
+'Culture et Société':[['Éditorial',['Ce mois-ci, nous parlons de ce qui nous rassemble : les livres, la musique, les lieux de rencontre.']],['Dossier : lire autrement',['Sur téléphone, sur tablette ou dans le bus, la lecture change de forme mais pas de sens.','Notre dossier explore ces nouvelles habitudes.']]]};
+const plans=[['Découverte',1500,'20 lectures par mois','Presse offerte incluse'],['Illimité',3500,'Lecture illimitée du catalogue partenaire','Lecture hors ligne sur mobile']];
+V.salon=()=>{const ch=BK[S.cur]||FB,i=Math.min(S.ch,ch.length-1),c=ch[i],x=books.concat(mags).find(y=>y[0]===S.cur),lock=i>0&&!own(S.cur)&&!S.pass,st=`font-size:${S.fs}px;${S.night?'background:#120a0d;color:#e6d2c4':''}`;S.ch=i;
+return head('Livres et magazines · Lecture','Mon Salon','Reprenez là où vous vous êtes arrêté.')+`<div class="two"><div class="pn"><h2>Ma bibliothèque</h2>${S.pass?`<p class="mu">Pass ${S.pass} actif : tout le catalogue est ouvert.</p>`:''}${S.own.map(o=>`<div class="li"><div class="fx"><b>${o.t}</b><span class="mu">${o.k} · ${o.p}%</span>${bar(o.p)}</div><button class="${o.t===S.cur?'cu':'gh'}" data-read="${o.t}">Lire</button></div>`).join('')}<div class="li"><span class="mu fx">Besoin d’autre chose ?</span><button class="gh" data-v="comptoir">Comptoir</button></div></div>
+<div class="pn rdb"><div class="bar2" style="border-bottom:1px solid var(--line)"><h2 class="fx" style="font-size:22px">${S.cur}</h2><button class="gh" data-fs="-1">A−</button><button class="gh" data-fs="1">A+</button><button class="gh" data-night="1">Mode nuit</button><button class="${S.fav?'cu':'gh'}" data-fav="1">Favoris</button></div>
+<div class="rd" style="${st}"><h4>${c[0]}</h4>${c[1].map((t,j)=>`<p${lock&&j>0?' class="bl"':''}>${t}</p>`).join('')}</div>
+<div class="bar2" style="border-top:1px solid var(--line)"><button class="gh" data-ch="-1">Précédent</button><span class="mu fx">Chapitre ${i+1} sur ${ch.length}${i==0&&ch.length>1&&!own(S.cur)&&!S.pass?' · extrait gratuit':''}</span>${lock?`<button class="cu" data-buy="${S.cur}">Acheter · ${money(x[2])}</button><button class="gh" data-v="pass">Voir le Pass</button>`:''}<button class="gh" data-ch="1">Suivant</button></div></div></div>`};
+V.paiement=()=>{const c=S.cart;if(!c)return V.comptoir();
+if(S.step==2)return head('Paiement simulé','Merci !','Votre paiement a bien été reçu.')+`<div class="pn"><p>${c.t} · ${money(c.pr)} · ${S.pm}</p><div class="fl">${c.kind=='pass'?'':`<button class="cu" data-read="${c.t}">Lire maintenant</button>`}<button class="${c.kind=='pass'?'cu':'gh'}" data-v="comptoir">${c.kind=='pass'?'Explorer le Comptoir':'Continuer mes achats'}</button></div></div>`;
+return head('Paiement sécurisé · simulation','Finaliser mon achat','Un dernier geste, puis la lecture commence.')+`<div class="cols"><div class="pn"><h2>Moyen de paiement</h2><div class="fl mt">${['CIB','Edahabia','BaridiMob'].map(m=>`<button class="${S.pm==m?'cu':'gh'}" data-pm="${m}">${m}</button>`).join('')}</div><p class="mu mt">Simulation : aucune donnée bancaire n’est saisie ni envoyée.</p><button class="cu mt" data-pay="1">${S.step==1?'Paiement en cours…':'Payer '+money(c.pr)}</button></div><div class="pn"><h2>Récapitulatif</h2><div class="li"><div class="fx"><b>${c.t}</b><span class="mu">${c.k}</span></div><span class="pr">${money(c.pr)}</span></div><div class="li"><span class="mu fx">Total</span><span class="pr">${money(c.pr)}</span></div></div></div>`};
+V.pass=()=>head('Abonnement · prix de simulation','Le Pass','Lisez sans compter.')+`<div class="cols">${plans.map((p,i)=>`<div class="pn cd"><div class="ey">${p[0]}</div><span class="pr" style="font-size:34px">${money(p[1])}<span class="mu" style="font-size:14px"> / mois</span></span><p>${p[2]}</p><p class="mu">${p[3]}</p>${S.pass==p[0]?tgs('Actif'):`<button class="${i?'cu':'gh'}" data-passbuy="${i}">Choisir ${p[0]}</button>`}</div>`).join('')}<div class="pn cd"><div class="ey">Gratuit</div><span class="pr" style="font-size:34px">0 DA</span><p>Presse du Kiosque et extraits du premier chapitre.</p><p class="mu">Achat à l’unité au Comptoir.</p></div></div>`;
+V.auteurs=()=>head('Espace auteurs','Votre plume, notre vitrine','Publiez, vendez, soyez lu.')+`<div class="kps">${kp('18','Ventes ce mois')+kp('340','Lectures')+kp('15 120 DA','Revenus (part auteur 70 %)')}</div><p class="mu" style="margin:0">Chiffres fictifs. La part reversée de 70 % est une hypothèse de simulation, à définir.</p>
+<div class="cols"><div class="pn"><h2>Publier un titre</h2><label for="at">Titre</label><input id="at" placeholder="Ex. : Nuits d’Oran"><label for="ap">Prix (DA)</label><input id="ap" type="number" min="0" placeholder="1000"><label for="ak">Type</label><select id="ak"><option>Livre</option><option>Magazine</option></select><div class="fl mt"><button class="gh" data-file="1">Choisir le fichier</button><button class="cu" data-pub="1">Publier au Comptoir</button></div></div>
+<div class="pn"><h2>Mes titres</h2>${S.auth.length?tb(['Titre','Type','Prix','Statut'],S.auth.map(a=>[a[0],a[1],money(a[2]),tgs('En ligne')])):'<p class="mu">Aucun titre publié. Publiez le premier : il apparaîtra tout de suite dans Le Comptoir.</p>'}</div></div>`;
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+if(d.v)go(d.v);
+else if(d.read){S.cur=d.read;S.ch=0;go('salon')}
+else if(d.buy){const x=books.concat(mags).find(y=>y[0]===d.buy);S.cart={t:x[0],k:books.includes(x)?'Livre':'Magazine',pr:x[2],kind:'item'};S.step=0;go('paiement')}
+else if(d.passbuy){const p=plans[+d.passbuy];S.cart={t:'Pass '+p[0],k:'Abonnement mensuel',pr:p[1],kind:'pass',n:p[0]};S.step=0;go('paiement')}
+else if(d.pm){S.pm=d.pm;go('paiement')}
+else if(d.pay){if(S.step==1)return;S.step=1;go('paiement');setTimeout(()=>{const c=S.cart;if(c.kind=='pass')S.pass=c.n;else S.own.push({t:c.t,k:c.k,p:0,pr:c.pr,d:new Date().toLocaleDateString('fr-FR').slice(0,5)});S.step=2;toast('Paiement confirmé');go('paiement')},1200)}
+else if(d.ch){S.ch=Math.max(0,S.ch+ +d.ch);go('salon')}
+else if(d.file){toast('Fichier simulé ajouté')}
+else if(d.pub){const ti=$('#at').value.trim();if(!ti)return toast('Indiquez un titre');const pr=+$('#ap').value||0,k=$('#ak').value;(k=='Livre'?books:mags).push([ti,k+' · Vous',pr]);S.auth.push([ti,k,pr]);toast(ti+' publié au Comptoir');go('auteurs')}
+else if(d.tab){S.tab=d.tab;go(S.v)}
+else if(d.fs){S.fs=Math.max(15,Math.min(30,S.fs+ +d.fs*2));go(S.v)}
+else if(d.night){S.night^=1;go(S.v)}
+else if(d.fav){S.fav^=1;go(S.v)}});
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+function go(v){S.v=v;$('nav').innerHTML=NAV.map(n=>`<button class="${n[0]===v?'on':''}" data-v="${n[0]}">${n[1]}</button>`).join('');$('#app').innerHTML=V[v]();if(v!==S._p)scrollTo(0,0);S._p=v}
+$('.logo').dataset.v=NAV[0][0];go(S.v);
+</script></body></html>

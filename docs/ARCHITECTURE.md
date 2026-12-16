@@ -1,0 +1,4 @@
+# Architecture
+Next.js App Router, React, TypeScript strict, Tailwind 4 et pnpm. `src/app` : routes et boundaries ; `src/components/ui` : primitives ; `src/components/layout` : enveloppe globale ; `src/components/shared` : composants éditoriaux ; `src/features` : futurs domaines ; `src/server` : futures opérations serveur ; `src/lib` : utilitaires ; `src/config` : configuration. Server Components par défaut. Aucune donnée métier persistée en Phase 1.
+
+Préparation des intégrations, sans installation prématurée : Neon PostgreSQL + Prisma dans `src/server/db`, Better Auth dans `src/server/auth`, stockage privé des publications et URL signées dans `src/server/storage`, Cloudinary pour les couvertures publiques, adaptateurs de paiement et e-mails transactionnels dans `src/server/integrations`. Définir les contrats, politiques d'accès et variables d'environnement en Phase 2. Déploiement Vercel standard, Node >=20.9 requis par Next 16.5.1.
