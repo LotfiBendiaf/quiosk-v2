@@ -3,21 +3,32 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "prisma generate && next dev",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
-    "format": "prettier --write src docs AGENTS.md"
+    "typecheck": "prisma generate && tsc --noEmit",
+    "format": "prettier --write src docs AGENTS.md",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@prisma/adapter-neon": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@radix-ui/react-dialog": "^1.3.4",
+    "better-auth": "1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "resend": "^6.45.0",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
@@ -29,7 +40,9 @@
     "eslint": "^9.39.0",
     "eslint-config-next": "16.5.1",
     "prettier": "^3.10.3",
+    "prisma": "7.10.1",
     "tailwindcss": "4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

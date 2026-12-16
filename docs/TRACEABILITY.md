@@ -16,3 +16,6 @@ La maquette est une preuve fonctionnelle, pas une source de données métier con
 | Sélection « À découvrir cette semaine » | — | Proposition UX data-driven, non affichée faute de validation éditoriale |
 
 À confirmer : prix et quotas du Pass (1 500 DZD / 20 lectures ; 3 500 DZD / illimité), catalogue partenaire, hors-ligne, prix des publications, conditions d’achat, éditions réelles et droits associés.
+
+## Phase 3
+Le catalogue public passe sur Prisma avec restriction `PUBLISHED`, recherche et filtres côté serveur. La création de compte, la session et les favoris persistants sont câblés mais non validés bout en bout sans Neon/Resend. Les sections bibliothèque et abonnement restent vides. Les titres, couvertures et prix du seed demeurent démonstratifs.

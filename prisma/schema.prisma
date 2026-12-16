@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  READER
+  AUTHOR
+  ADMIN
+}
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+enum PublicationType {
+  BOOK
+  MAGAZINE
+  PRESS
+}
+enum PublicationStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+enum AccessClass {
+  FREE
+  PAID
+}
+
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  emailVerified Boolean @default(false)
+  image String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  role Role @default(READER)
+  sessions Session[]
+  accounts Account[]
+  authorProfile AuthorProfile?
+  favorites Favorite[]
+}
+model Session {
+  id String @id @default(cuid())
+  expiresAt DateTime
+  token String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+model Account {
+  id String @id @default(cuid())
+  accountId String
+  providerId String
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken String? @db.Text
+  refreshToken String? @db.Text
+  idToken String? @db.Text
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope String?
+  password String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId])
+  @@unique([providerId, accountId])
+}
+model Verification {
+  id String @id @default(cuid())
+  identifier String
+  value String @db.Text
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([identifier])
+}
+model AuthorProfile {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  displayName String
+  biography String @db.Text
+  image String?
+  approvalStatus ApprovalStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  publications PublicationAuthor[]
+}
+model Publisher {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  description String? @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  publications Publication[]
+}
+model Category {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  publications PublicationCategory[]
+}
+model Publication {
+  id String @id
+  slug String @unique
+  title String
+  subtitle String?
+  attribution String?
+  description String @db.Text
+  type PublicationType
+  status PublicationStatus @default(DRAFT)
+  accessClass AccessClass @default(PAID)
+  coverImage String
+  language String @default("fr")
+  publishedAt DateTime?
+  priceMinor Int?
+  currency String? @db.VarChar(3)
+  publisherId String?
+  publisher Publisher? @relation(fields: [publisherId], references: [id], onDelete: Restrict)
+  authors PublicationAuthor[]
+  categories PublicationCategory[]
+  issues PublicationIssue[]
+  favorites Favorite[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, type, publishedAt])
+  @@index([publisherId])
+}
+model PublicationAuthor {
+  publicationId String
+  authorId String
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  author AuthorProfile @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  @@id([publicationId, authorId])
+  @@index([authorId])
+}
+model PublicationCategory {
+  publicationId String
+  categoryId String
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  @@id([publicationId, categoryId])
+  @@index([categoryId])
+}
+model PublicationIssue {
+  id String @id @default(cuid())
+  publicationId String
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  issueNumber String
+  editionLabel String?
+  editionDate DateTime
+  coverImage String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([publicationId, issueNumber])
+  @@index([publicationId, editionDate])
+}
+model Favorite {
+  userId String
+  publicationId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@id([userId, publicationId])
+  @@index([publicationId])
+}

@@ -34,3 +34,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Phase 3 — données et comptes
+
+Configuration et migration : voir [DATABASE](docs/DATABASE.md). Authentification : voir [AUTHENTICATION](docs/AUTHENTICATION.md). Sécurité : voir [SECURITY](docs/SECURITY.md). Le catalogue public dépend de Neon et ne revient pas automatiquement aux titres fictifs ; charger le seed uniquement sur une base de développement dédiée.
