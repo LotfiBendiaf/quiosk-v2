@@ -91,7 +91,7 @@ model AuthorProfile {
   userId String @unique
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
   displayName String
-  biography String @db.Text
+  biography String? @db.Text
   image String?
   approvalStatus ApprovalStatus @default(PENDING)
   createdAt DateTime @default(now())
@@ -116,7 +116,7 @@ model Category {
   publications PublicationCategory[]
 }
 model Publication {
-  id String @id
+  id String @id @default(cuid())
   slug String @unique
   title String
   subtitle String?

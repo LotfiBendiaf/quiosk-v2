@@ -5,6 +5,7 @@ import { publications } from '../src/data/catalog';
 if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DEMO_SEED !== 'true') throw new Error('Le seed de démonstration exige ALLOW_DEMO_SEED=true hors production.');
 if (!process.env.DIRECT_URL) throw new Error('DIRECT_URL requis pour le seed.');
 const db = new PrismaClient({ adapter: new PrismaNeon({ connectionString: process.env.DIRECT_URL }) });
+async function main() {
 try {
   for (const item of publications) {
     const category = await db.category.upsert({ where: { slug: item.category.id }, update: { name: item.category.name }, create: { slug: item.category.id, name: item.category.name } });
@@ -13,3 +14,5 @@ try {
   }
   console.log('Catalogue de démonstration synchronisé.');
 } finally { await db.$disconnect(); }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
