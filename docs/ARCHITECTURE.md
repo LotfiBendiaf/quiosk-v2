@@ -7,3 +7,7 @@ Préparation des intégrations, sans installation prématurée : Neon PostgreSQL
 ## Phase 3
 
 `src/server/db.ts` centralise le client Prisma et l’adaptateur Neon ; `src/server/catalog.ts` effectue les requêtes publiques filtrées et paginées ; `src/server/auth.ts` configure Better Auth ; `src/server/authorization.ts` centralise les vérifications de session et rôle. Le catalogue fictif de `src/data/catalog.ts` reste uniquement la source du seed et des contrats de présentation. Les données privées ne sont pas mises en cache entre utilisateurs.
+
+## UI standardization
+
+Server-rendered catalogue routes use Next.js Form for GET navigation and route-level loading boundaries. Better Auth request forms remain isolated client components. Radix-based shadcn primitives are local source; Sonner is mounted once in the server root layout through a small client component.

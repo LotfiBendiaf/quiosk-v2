@@ -50,3 +50,9 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - Ne jamais exécuter migration ou seed avant vérification explicite de la cible de développement Neon.
 - Le catalogue fictif est réservé au seed ; les requêtes publiques utilisent Prisma et `PUBLISHED`.
 - Les rôles et favoris sont vérifiés côté serveur à partir de la session, pas des paramètres navigateur.
+
+## UI architecture (Phase 3.3 onward)
+
+- Prefer official shadcn/ui Radix primitives for common interactive controls. Check `src/components/ui/` before creating one; add missing primitives from the official registry. Document justified exceptions; do not recreate generic dialogs, selects, notifications, loaders, or form primitives.
+- Preserve semantic HTML, server-first React architecture, and Next.js-native Form, Server Actions, loading.tsx and Suspense where appropriate. Prefer Field-based composition, Zod server validation, Sonner for confirmed mutation feedback, and Skeleton/Spinner for meaningful pending states.
+- Use Tailwind semantic tokens from `src/app/globals.css`; preserve Quiosk branding and French public copy.

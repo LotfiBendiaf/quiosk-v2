@@ -10,3 +10,7 @@ Validation de la phase 2 : lint et build initiaux réussis ; typecheck initial p
 ## Phase 3.1 — état au 16 décembre 2026
 
 Base de développement connectée, migrations et seed de démonstration appliqués. Restent à valider avec secrets de développement : inscription, connexion, déconnexion, session, courriels Resend, favoris et autorisations en conditions réelles. Avant la vente de numéros individuels, ajouter un prix spécifique au numéro et ses règles commerciales.
+
+## Phase 3.3 UI architecture
+
+Radix-based component configuration, semantic tokens, form primitives, navigation forms and loading boundaries established. Remaining before administration: complete interaction and browser regression review, then install table, pagination, breadcrumb and sidebar only when used.

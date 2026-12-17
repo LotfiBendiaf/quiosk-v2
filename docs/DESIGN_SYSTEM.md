@@ -5,3 +5,7 @@ Direction : Contemporary Literary Luxury. Palette centralisée dans `src/app/glo
 Cormorant Garamond pour les titres, Inter pour l'interface, via `next/font`. Hiérarchie fluide, grille mobile-first, surfaces de lecture ivoire, contraste de focus champagne et réduction des animations selon préférence système.
 
 Composants : BrandLogo, Container, Eyebrow, EditorialHeading, SectionHeading, PrimaryButton, SecondaryButton, PublicationCover, PublicationCard, PressCard, PriceDisplay, ReadingProgress, EmptyState, LoadingState, StatusBadge, FormField. `Button` est une primitive shadcn-style avec CVA ; le dialogue de démonstration compose Radix Dialog. Vitrine : `/design-system`, inaccessible en production.
+
+## Phase 3.3 primitives
+
+The Radix-based shadcn registry is configured in `components.json`. Its locally owned primitives live in `src/components/ui/`; brand colors map to semantic Tailwind tokens in `src/app/globals.css`. Cormorant Garamond and Inter remain the editorial and operational fonts. Only components used by current flows or the development showcase should be installed.

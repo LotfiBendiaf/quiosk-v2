@@ -1,3 +1,7 @@
+import Form from 'next/form';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Container,
   EditorialHeading,
@@ -40,62 +44,62 @@ export default async function Page({
         Parcourez les titres ; prix indicatifs, extraits et achat indisponibles
         pour le moment.
       </p>
-      <form
+      <Form
         action="/comptoir"
         className="my-12 grid gap-3 border-y border-wine py-6 sm:grid-cols-2 lg:grid-cols-5"
       >
-        <label className="text-sm">
+        <Label className="text-sm">
           Rechercher
-          <input
+          <Input
             name="q"
             defaultValue={s.q}
             placeholder="Titre ou auteur"
-            className="mt-2 w-full rounded border border-wine bg-ink p-3"
+            className="mt-2 w-full border-wine bg-ink"
           />
-        </label>
-        <label className="text-sm">
+        </Label>
+        <Label className="text-sm">
           Type
           <select
             name="type"
             defaultValue={s.type ?? ''}
-            className="mt-2 w-full rounded border border-wine bg-ink p-3"
+            className="mt-2 w-full border-wine bg-ink"
           >
             <option value="">Tous</option>
             <option value="livre">Livres</option>
             <option value="magazine">Magazines</option>
           </select>
-        </label>
-        <label className="text-sm">
+        </Label>
+        <Label className="text-sm">
           Catégorie
           <select
             name="categorie"
             defaultValue={
               categories.includes(s.categorie ?? '') ? s.categorie : ''
             }
-            className="mt-2 w-full rounded border border-wine bg-ink p-3"
+            className="mt-2 w-full border-wine bg-ink"
           >
             <option value="">Toutes</option>
             {categories.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>
-        </label>
-        <label className="text-sm">
+        </Label>
+        <Label className="text-sm">
           Trier
           <select
             name="tri"
             defaultValue={s.tri ?? ''}
-            className="mt-2 w-full rounded border border-wine bg-ink p-3"
+            className="mt-2 w-full border-wine bg-ink"
           >
             <option value="">Sélection</option>
             <option value="titre">Titre</option>
             <option value="prix">Prix croissant</option>
           </select>
-        </label>
-        <button className="self-end rounded-full bg-champagne px-5 py-3 text-sm font-semibold text-ink">
+        </Label>
+        <Button className="self-end rounded-full bg-champagne px-5 py-3 text-sm font-semibold text-ink">
           Appliquer
-        </button>
-      </form>
+        </Button>
+      </Form>
       <p className="mb-5 text-sm text-rose">
         {count} publication{filtered.length > 1 ? 's' : ''}
       </p>

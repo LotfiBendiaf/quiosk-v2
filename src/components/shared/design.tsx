@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode, InputHTMLAttributes } from 'react';
@@ -232,8 +234,8 @@ export function LoadingState() {
   return (
     <div role="status" className="animate-pulse space-y-3">
       <span className="sr-only">Chargement…</span>
-      <div className="h-5 w-48 rounded bg-wine" />
-      <div className="h-32 rounded bg-wine" />
+      <Skeleton className="h-5 w-48 bg-wine" />
+      <Skeleton className="h-32 bg-wine" />
     </div>
   );
 }
@@ -247,7 +249,7 @@ export function FormField({
       <label htmlFor={id} className="mb-2 block text-sm text-rose">
         {label}
       </label>
-      <input
+      <Input
         id={id}
         className="w-full rounded-md border border-wine bg-ink px-4 py-3 text-ivory focus-visible:outline-champagne"
         {...props}

@@ -1,4 +1,8 @@
 'use client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Field, FieldLabel, FieldError } from '@/components/ui/field';
+import { toast } from 'sonner';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -35,53 +39,64 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
       router.push('/verification-email');
       return;
     }
+    toast.success('Connexion réussie.');
     router.push('/salon');
     router.refresh();
   }
   return (
     <form onSubmit={submit} className="mt-10 space-y-6">
       {mode === 'register' && (
-        <label className="block text-sm text-rose">
-          Nom
-          <input
-            name="name"
-            required
-            minLength={2}
-            autoComplete="name"
-            className="mt-2 block w-full rounded border border-wine bg-burgundy p-3 text-ivory"
-          />
-        </label>
+        <Field>
+          <FieldLabel className="text-rose" htmlFor="name">
+            Nom
+            <Input
+              id="name"
+              name="name"
+              required
+              minLength={2}
+              autoComplete="name"
+              className="mt-2 w-full border-wine bg-burgundy text-ivory"
+            />
+          </FieldLabel>
+        </Field>
       )}
-      <label className="block text-sm text-rose">
-        Adresse e-mail
-        <input
-          name="email"
-          required
-          type="email"
-          autoComplete="email"
-          className="mt-2 block w-full rounded border border-wine bg-burgundy p-3 text-ivory"
-        />
-      </label>
-      <label className="block text-sm text-rose">
-        Mot de passe
-        <input
-          name="password"
-          required
-          minLength={mode === 'register' ? 12 : 1}
-          type={visible ? 'text' : 'password'}
-          autoComplete={
-            mode === 'register' ? 'new-password' : 'current-password'
-          }
-          className="mt-2 block w-full rounded border border-wine bg-burgundy p-3 text-ivory"
-        />
-      </label>
-      <button
+      <Field>
+        <FieldLabel className="text-rose" htmlFor="email">
+          Adresse e-mail
+          <Input
+            id="email"
+            name="email"
+            required
+            type="email"
+            autoComplete="email"
+            className="mt-2 w-full border-wine bg-burgundy text-ivory"
+          />
+        </FieldLabel>
+      </Field>
+      <Field>
+        <FieldLabel className="text-rose" htmlFor="password">
+          Mot de passe
+          <Input
+            id="password"
+            name="password"
+            required
+            minLength={mode === 'register' ? 12 : 1}
+            type={visible ? 'text' : 'password'}
+            autoComplete={
+              mode === 'register' ? 'new-password' : 'current-password'
+            }
+            className="mt-2 w-full border-wine bg-burgundy text-ivory"
+          />
+        </FieldLabel>
+      </Field>
+      <Button
         type="button"
         onClick={() => setVisible(!visible)}
+        variant="link"
         className="text-sm text-champagne underline"
       >
         {visible ? 'Masquer' : 'Afficher'} le mot de passe
-      </button>
+      </Button>
       {mode === 'login' && (
         <p className="text-sm">
           <Link
@@ -92,12 +107,9 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
           </Link>
         </p>
       )}
-      {error && (
-        <p role="alert" className="text-rose">
-          {error}
-        </p>
-      )}
-      <button
+      {error && <FieldError role="alert">{error}</FieldError>}
+      <Button
+        type="submit"
         disabled={pending}
         className="block w-full rounded-full bg-champagne px-6 py-3 font-semibold text-ink disabled:opacity-50"
       >
@@ -106,7 +118,7 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
           : mode === 'login'
             ? 'Se connecter'
             : 'Créer mon compte'}
-      </button>
+      </Button>
       <p className="text-center text-sm text-rose">
         {mode === 'login' ? (
           <>

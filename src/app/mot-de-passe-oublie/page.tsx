@@ -1,4 +1,6 @@
 'use client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { createAuthClient } from 'better-auth/react';
 export default function Page() {
@@ -25,16 +27,16 @@ export default function Page() {
       >
         <label className="block">
           Adresse e-mail
-          <input
+          <Input
             name="email"
             type="email"
             required
-            className="mt-2 block w-full rounded border border-wine bg-burgundy p-3"
+            className="mt-2 w-full border-wine bg-burgundy"
           />
         </label>
-        <button className="rounded-full bg-champagne px-6 py-3 text-ink">
+        <Button className="rounded-full bg-champagne px-6 py-3 text-ink">
           Demander un lien
-        </button>
+        </Button>
       </form>
       {message && (
         <p role="status" className="mt-5">

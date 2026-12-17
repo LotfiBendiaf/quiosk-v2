@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 import { useEffect } from 'react';
 export default function Error({
   error,
@@ -16,12 +17,12 @@ export default function Error({
       <p className="mt-4 text-rose">
         Une erreur est survenue. Vous pouvez réessayer.
       </p>
-      <button
+      <Button
         onClick={reset}
         className="mt-8 rounded-full bg-champagne px-5 py-3 text-ink"
       >
         Réessayer
-      </button>
+      </Button>
     </div>
   );
 }

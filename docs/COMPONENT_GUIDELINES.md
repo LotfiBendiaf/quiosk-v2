@@ -1,0 +1,3 @@
+# Component guidelines
+
+Use `src/components/ui/` for official registry primitives, `src/components/shared/` for Quiosk compositions, `src/components/layout/` for the shell, and feature modules for domain-specific logic. Keep server components by default. Use `next/form` for URL-driven GET forms, preserve Better Auth client calls, and validate mutations server-side. Use Field, Label and Input for associated controls, inline French validation errors, and Sonner only after confirmed success. Preserve the semantic HTML elements that add meaning; hidden fields remain native. Theme through CSS tokens, not literal brand hex values.

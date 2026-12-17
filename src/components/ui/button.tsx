@@ -1,23 +1,58 @@
+import * as React from 'react';
+import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ButtonHTMLAttributes } from 'react';
+
 import { cn } from '@/lib/utils';
-const variants = cva(
-  'inline-flex min-h-11 items-center justify-center rounded-full px-5 text-xs font-semibold uppercase tracking-[.14em] transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne',
+
+const buttonVariants = cva(
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-xs font-semibold uppercase tracking-[.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        primary: 'bg-champagne text-ink hover:bg-copper',
-        secondary: 'border border-copper text-ivory hover:bg-wine',
+        default: 'bg-primary text-primary-foreground hover:bg-accent',
+        destructive:
+          'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
+        outline:
+          'border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground',
+        primary: 'bg-primary text-primary-foreground hover:bg-accent',
+        secondary:
+          'border border-copper bg-transparent text-ivory hover:bg-wine',
+        ghost: 'hover:bg-accent hover:text-accent-foreground',
+        link: 'text-primary underline-offset-4 hover:underline',
+      },
+      size: {
+        default: 'min-h-11 px-5 py-2',
+        sm: 'h-9 px-3 text-xs',
+        lg: 'h-12 px-8',
+        icon: 'size-11',
       },
     },
-    defaultVariants: { variant: 'primary' },
+    defaultVariants: {
+      variant: 'default',
+      size: 'default',
+    },
   },
 );
-export function Button({
-  className,
-  variant,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof variants>) {
-  return <button className={cn(variants({ variant }), className)} {...props} />;
+
+export interface ButtonProps
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean;
 }
-export { variants as buttonVariants };
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : 'button';
+    return (
+      <Comp
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        {...props}
+      />
+    );
+  },
+);
+Button.displayName = 'Button';
+
+export { Button, buttonVariants };

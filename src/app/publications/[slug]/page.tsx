@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -90,9 +91,12 @@ export default async function Page({
             {user ? (
               <form action={toggleFavorite} className="mt-5">
                 <input type="hidden" name="slug" value={p.slug} />
-                <button className="rounded-full border border-champagne px-5 py-2 text-champagne">
+                <Button
+                  variant="outline"
+                  className="border-champagne text-champagne"
+                >
                   {favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-                </button>
+                </Button>
               </form>
             ) : (
               <p className="mt-5 text-sm">

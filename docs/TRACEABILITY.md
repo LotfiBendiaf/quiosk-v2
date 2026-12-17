@@ -29,3 +29,7 @@ Le catalogue public passe sur Prisma avec restriction `PUBLISHED`, recherche et 
 Neon development confirmé par l’endpoint ; migration initiale et migration de biographie appliquées ; seed exécuté deux fois ; 12 titres publiés. Requêtes catalogue Prisma filtrées sur `PUBLISHED` ; aucun repli vers les tableaux de démonstration dans les requêtes publiques. Authentification interactive non exécutée : secrets absents.
 
 Contrôles qualité : `pnpm lint` et `pnpm typecheck` réussis. `pnpm build` échoue dans Turbopack sur une interdiction système de liaison à un port durant le traitement CSS ; `pnpm exec next build --webpack` réussit. Tests HTTP visuels et parcours authentifiés non exécutés dans cet environnement.
+
+## Phase 3.3
+
+UI architecture audit: `docs/UI_AUDIT.md`; component policy: `docs/COMPONENT_GUIDELINES.md`; shadcn configuration: `components.json`; semantic tokens: `src/app/globals.css`; GET forms: search and Comptoir routes; route loading: App Router `loading.tsx` files.

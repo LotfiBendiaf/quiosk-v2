@@ -1,3 +1,7 @@
+import Form from 'next/form';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import Link from 'next/link';
 import {
   Container,
@@ -23,26 +27,26 @@ export default async function Page({
     <Container className="py-16 sm:py-24">
       <Eyebrow>Explorer les publications</Eyebrow>
       <EditorialHeading className="mt-5">Recherche.</EditorialHeading>
-      <form
+      <Form
         action="/recherche"
         role="search"
         className="my-10 flex max-w-2xl gap-3"
       >
-        <label htmlFor="recherche" className="sr-only">
+        <Label htmlFor="recherche" className="sr-only">
           Titre, auteur ou catégorie
-        </label>
-        <input
+        </Label>
+        <Input
           id="recherche"
           name="q"
           type="search"
           defaultValue={q}
           placeholder="Titre, auteur ou catégorie"
-          className="min-w-0 flex-1 rounded border border-wine bg-burgundy p-3"
+          className="min-w-0 flex-1 border-wine bg-burgundy"
         />
-        <button className="rounded-full bg-champagne px-5 font-semibold text-ink">
+        <Button className="rounded-full bg-champagne px-5 font-semibold text-ink">
           Chercher
-        </button>
-      </form>
+        </Button>
+      </Form>
       {q ? (
         results.length ? (
           <>
