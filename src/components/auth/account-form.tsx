@@ -22,15 +22,18 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
     const password = String(data.get('password'));
     let result;
     try {
-      result = mode === 'login'
-        ? await client.signIn.email({ email, password })
-        : await client.signUp.email({
-            name: String(data.get('name')).trim(),
-            email,
-            password,
-          });
+      result =
+        mode === 'login'
+          ? await client.signIn.email({ email, password })
+          : await client.signUp.email({
+              name: String(data.get('name')).trim(),
+              email,
+              password,
+            });
     } catch {
-      setError('Le service est momentanément indisponible. Réessayez dans un instant.');
+      setError(
+        'Le service est momentanément indisponible. Réessayez dans un instant.',
+      );
       setPending(false);
       return;
     }
@@ -55,32 +58,41 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
     <form onSubmit={submit} className="mt-8 space-y-5">
       {mode === 'register' && (
         <Field>
-          <FieldLabel className="text-sm font-medium text-ivory" htmlFor="name">Votre nom</FieldLabel>
-            <Input
-              id="name"
-              name="name"
-              required
-              minLength={2}
-              autoComplete="name"
-              placeholder="Comment vous appeler ?"
-              className="h-12 w-full border-wine bg-ink/40 px-4 text-ivory placeholder:text-rose/60"
-            />
+          <FieldLabel className="text-sm font-medium text-ivory" htmlFor="name">
+            Votre nom
+          </FieldLabel>
+          <Input
+            id="name"
+            name="name"
+            required
+            minLength={2}
+            autoComplete="name"
+            placeholder="Comment vous appeler ?"
+            className="h-12 w-full border-wine bg-ink/40 px-4 text-ivory placeholder:text-rose/60"
+          />
         </Field>
       )}
       <Field>
-        <FieldLabel className="text-sm font-medium text-ivory" htmlFor="email">Adresse e-mail</FieldLabel>
-          <Input
-            id="email"
-            name="email"
-            required
-            type="email"
-            autoComplete="email"
-            placeholder="vous@exemple.com"
-            className="h-12 w-full border-wine bg-ink/40 px-4 text-ivory placeholder:text-rose/60"
-          />
+        <FieldLabel className="text-sm font-medium text-ivory" htmlFor="email">
+          Adresse e-mail
+        </FieldLabel>
+        <Input
+          id="email"
+          name="email"
+          required
+          type="email"
+          autoComplete="email"
+          placeholder="vous@exemple.com"
+          className="h-12 w-full border-wine bg-ink/40 px-4 text-ivory placeholder:text-rose/60"
+        />
       </Field>
       <Field>
-        <FieldLabel className="text-sm font-medium text-ivory" htmlFor="password">Mot de passe</FieldLabel>
+        <FieldLabel
+          className="text-sm font-medium text-ivory"
+          htmlFor="password"
+        >
+          Mot de passe
+        </FieldLabel>
         <div className="relative">
           <Input
             id="password"
@@ -93,11 +105,22 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
             }
             className="h-12 w-full border-wine bg-ink/40 px-4 pr-24 text-ivory"
           />
-          <Button type="button" onClick={() => setVisible(!visible)} variant="ghost" aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={visible} className="absolute inset-y-1 right-1 h-auto px-3 text-xs text-champagne hover:text-ivory">
+          <Button
+            type="button"
+            onClick={() => setVisible(!visible)}
+            variant="ghost"
+            aria-label={
+              visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+            }
+            aria-pressed={visible}
+            className="absolute inset-y-1 right-1 h-auto px-3 text-xs text-champagne hover:text-ivory"
+          >
             {visible ? 'Masquer' : 'Afficher'}
           </Button>
         </div>
-        {mode === 'register' && <p className="text-xs text-rose">12 caractères minimum.</p>}
+        {mode === 'register' && (
+          <p className="text-xs text-rose">12 caractères minimum.</p>
+        )}
       </Field>
       {mode === 'login' && (
         <p className="text-right text-sm">

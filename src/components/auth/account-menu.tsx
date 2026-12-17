@@ -2,6 +2,13 @@
 import Link from 'next/link';
 import { createAuthClient } from 'better-auth/react';
 import { useRouter } from 'next/navigation';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 const client = createAuthClient();
 export function AccountMenu() {
   const { data } = client.useSession();
@@ -18,24 +25,31 @@ export function AccountMenu() {
       </div>
     );
   return (
-    <details className="relative">
-      <summary className="cursor-pointer text-sm text-champagne">
-        {data.user.name?.slice(0, 2).toUpperCase() || 'Mon compte'}
-      </summary>
-      <div className="absolute right-0 top-8 z-50 flex w-40 flex-col gap-3 border border-wine bg-burgundy p-4 text-sm">
-        <Link href="/salon">Mon Salon</Link>
-        <Link href="/compte">Mon compte</Link>
-        <button
-          onClick={async () => {
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className="rounded-md px-2 py-1 text-sm text-champagne focus-visible:outline-2 focus-visible:outline-ring"
+        aria-label="Menu du compte"
+      >
+        {data.user.name?.slice(0, 2).toUpperCase() || 'Compte'}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem asChild>
+          <Link href="/salon">Mon Salon</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/compte">Mon compte</Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={async () => {
             await client.signOut();
             router.push('/');
             router.refresh();
           }}
-          className="text-left"
         >
           Déconnexion
-        </button>
-      </div>
-    </details>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
