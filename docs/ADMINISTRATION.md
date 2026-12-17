@@ -26,7 +26,7 @@ La publication exige titre, description, couverture, slug, langue, catégorie, a
 
 Le 17 décembre 2026, les deux URL ont été rapprochées de l’endpoint Neon `development` du projet `quiosk`, branche `br-patient-sea-bdacxdje`, base `neondb`, sans révéler les identifiants. La migration `20261217120000_editorial_audit` a été appliquée par `prisma migrate deploy`. La table `AuditLog` existe ; les nombres de publications (12) et d’utilisateurs (6) sont restés identiques avant/après. Aucun reset ou seed n’a été exécuté.
 
-Le registre shadcn `new-york` configuré n’a pas fourni `native-select`, même avec la CLI courante. `Textarea`, `Card` et `Checkbox` proviennent du registre officiel ; les listes de sélection restent des éléments HTML natifs accessibles, cohérents avec les primitives Radix déjà installées.
+`Textarea`, `Card`, `Checkbox`, `Popover` et `Command` proviennent du registre shadcn. La sélection des auteurs et catégories utilise une composition recherchable avec badges.
 
 Les tests unitaires de politique éditoriale passent. Les routes d’administration, de création et d’aperçu privé ont été testées sans session : le flux Next.js redirige vers `/connexion`. Après implémentation, les volumes de développement restent 12 publications et 6 utilisateurs ; aucune entrée d’audit n’a été créée par les contrôles de lecture. Les scénarios d’intégration authentifiés de création/modification/publication et l’essai navigateur administrateur ne sont pas encore validés ; la phase 4.2 ne doit pas être considérée terminée sur cette seule base. Aucun achat réel n’est activé.
 
@@ -34,4 +34,8 @@ Les tests unitaires de politique éditoriale passent. Les routes d’administrat
 
 Les routes `/administration/categories` et `/administration/editeurs` permettent recherche et pagination côté serveur, création, modification et suppression contrôlée. Chaque mutation vérifie le rôle administrateur, valide les données avec Zod, et écrit l'audit dans une transaction sérialisable. Les clés étrangères restrictives empêchent la suppression de référentiels utilisés, y compris en cas de concurrence. Les slugs sont uniques. Le prix du formulaire est exprimé en DZD et converti côté serveur en centimes entiers. Les couvertures internes et les hôtes HTTPS approuvés sont acceptés.
 
-Les tests d'intégration sur Neon restent à exécuter après confirmation de la cible : l'environnement local de ce worktree ne correspond pas à l'endpoint de développement consigné ci-dessus.
+La connexion locale non versionnée a été vérifiée par comparaison de son hôte avec le compute de la branche `development` (`br-patient-sea-bdacxdje`) du projet `quiosk` (`floral-smoke-56078121`) et de sa base `neondb`. Aucun identifiant n’est consigné ici. Le formulaire soumet `priceDzd` (montant en DZD) ; la base conserve `priceMinor`. Le maximum accepté par la validation actuelle est **9 999 999,99 DZD** (999 999 999 unités mineures). Aucun reset ni seed n’a été exécuté.
+
+### Revue corrective (17 décembre 2026)
+
+`pnpm lint`, `pnpm typecheck`, `pnpm format`, deux passages de `pnpm test` (4 tests chacun) et `pnpm build` ont réussi avec Node 24. Le premier passage de `pnpm test` a signalé l'absence de script ; le script a été ajouté avant de reprendre la séquence. Les tests authentifiés de création, modification, conflit de slug, suppression référencée, audit et intégration du formulaire de publication **n'ont pas été exécutés** : le dépôt ne fournit pas encore ce scénario et la boîte d'authentification de développement est désactivée. La branche nécessite donc encore cette validation avant approbation finale.

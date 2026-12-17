@@ -6,7 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { savePublication } from './crud-actions';
-import { slugify } from '../references/reference-controls';
+import { slugify } from '@/lib/slug';
 import { isTrustedCover } from '@/server/publication-input';
 import {
   Field,
@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { MultiSelect } from '@/components/multi-select';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type {
@@ -59,6 +60,12 @@ export function PublicationForm({
     message: '',
   });
   const router = useRouter();
+  const [authorIds, setAuthorIds] = useState(
+    publication?.authors.map((x) => x.authorId) ?? [],
+  );
+  const [categoryIds, setCategoryIds] = useState(
+    publication?.categories.map((x) => x.categoryId) ?? [],
+  );
   const [dirty, setDirty] = useState(false);
   const [title, setTitle] = useState(publication?.title ?? '');
   const [slug, setSlug] = useState(publication?.slug ?? '');
@@ -124,7 +131,11 @@ export function PublicationForm({
               <Input
                 id="subtitle"
                 name="subtitle"
-                defaultValue={publication?.subtitle ?? ''}
+                defaultValue={
+                  (state.values?.subtitle as string | undefined) ??
+                  publication?.subtitle ??
+                  ''
+                }
               />
               {error('subtitle')}
             </Field>
@@ -151,7 +162,11 @@ export function PublicationForm({
               <Input
                 id="language"
                 name="language"
-                defaultValue={publication?.language ?? 'fr'}
+                defaultValue={
+                  (state.values?.language as string | undefined) ??
+                  publication?.language ??
+                  'fr'
+                }
                 required
               />
               {error('language')}
@@ -162,7 +177,11 @@ export function PublicationForm({
                 id="type"
                 name="type"
                 className={selectClass}
-                defaultValue={publication?.type ?? 'BOOK'}
+                defaultValue={
+                  (state.values?.type as string | undefined) ??
+                  publication?.type ??
+                  'BOOK'
+                }
               >
                 <option value="BOOK">Livre</option>
                 <option value="MAGAZINE">Magazine</option>
@@ -176,7 +195,10 @@ export function PublicationForm({
                 id="description"
                 name="description"
                 rows={5}
-                defaultValue={publication?.description}
+                defaultValue={
+                  (state.values?.description as string | undefined) ??
+                  publication?.description
+                }
               />
               {error('description')}
             </Field>
@@ -193,7 +215,11 @@ export function PublicationForm({
             <Input
               id="attribution"
               name="attribution"
-              defaultValue={publication?.attribution ?? ''}
+              defaultValue={
+                (state.values?.attribution as string | undefined) ??
+                publication?.attribution ??
+                ''
+              }
             />
             {error('attribution')}
           </Field>
@@ -203,7 +229,11 @@ export function PublicationForm({
               id="publisherId"
               name="publisherId"
               className={selectClass}
-              defaultValue={publication?.publisherId ?? ''}
+              defaultValue={
+                (state.values?.publisherId as string | undefined) ??
+                publication?.publisherId ??
+                ''
+              }
             >
               <option value="">Aucune</option>
               {publishers.map((x) => (
@@ -216,41 +246,24 @@ export function PublicationForm({
           </Field>
           <Field>
             <FieldLabel htmlFor="authorIds">Auteurs</FieldLabel>
-            <select
-              id="authorIds"
+            <MultiSelect
               name="authorIds"
-              multiple
-              className={selectClass + ' h-32'}
-              defaultValue={publication?.authors.map((x) => x.authorId) ?? []}
-            >
-              {authors.map((x) => (
-                <option value={x.id} key={x.id}>
-                  {x.displayName}
-                </option>
-              ))}
-            </select>
-            <FieldDescription>
-              Sélection multiple : maintenir Ctrl ou Cmd.
-            </FieldDescription>
+              label="Auteurs"
+              options={authors.map((x) => ({ id: x.id, label: x.displayName }))}
+              value={authorIds}
+              onChange={setAuthorIds}
+            />
             {error('authorIds')}
           </Field>
           <Field>
             <FieldLabel htmlFor="categoryIds">Catégories</FieldLabel>
-            <select
-              id="categoryIds"
+            <MultiSelect
               name="categoryIds"
-              multiple
-              className={selectClass + ' h-32'}
-              defaultValue={
-                publication?.categories.map((x) => x.categoryId) ?? []
-              }
-            >
-              {categories.map((x) => (
-                <option value={x.id} key={x.id}>
-                  {x.name}
-                </option>
-              ))}
-            </select>
+              label="Catégories"
+              options={categories.map((x) => ({ id: x.id, label: x.name }))}
+              value={categoryIds}
+              onChange={setCategoryIds}
+            />
             {error('categoryIds')}
           </Field>
           <Field>
@@ -319,22 +332,22 @@ export function PublicationForm({
             </select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="priceMinor">Prix (DZD)</FieldLabel>
+            <FieldLabel htmlFor="priceDzd">Prix (DZD)</FieldLabel>
             <Input
-              id="priceMinor"
-              name="priceMinor"
+              id="priceDzd"
+              name="priceDzd"
               type="number"
               min={access === 'PAID' ? 0.01 : 0}
               step="0.01"
-              key={access}
               defaultValue={
-                access === 'FREE'
+                (state.values?.priceDzd as string | undefined) ??
+                (access === 'FREE'
                   ? 0
-                  : ((publication?.priceMinor ?? 0) / 100).toFixed(2)
+                  : ((publication?.priceMinor ?? 0) / 100).toFixed(2))
               }
               readOnly={access === 'FREE'}
             />
-            {error('priceMinor')}
+            {error('priceDzd')}
           </Field>
           <input type="hidden" name="currency" value="DZD" />
         </CardContent>

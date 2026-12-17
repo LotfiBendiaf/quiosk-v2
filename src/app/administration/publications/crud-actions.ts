@@ -11,6 +11,7 @@ export type FormResult = {
   message: string;
   id?: string;
   errors?: Record<string, string[]>;
+  values?: Record<string, string | string[]>;
 };
 const text = z.string().trim();
 const schema = z
@@ -29,7 +30,7 @@ const schema = z
       'Référence de couverture non approuvée.',
     ),
     accessClass: z.enum(['FREE', 'PAID']),
-    priceMinor: z
+    priceDzd: z
       .string()
       .refine((value) => priceToMinor(value) !== null, 'Prix DZD invalide.'),
     currency: z.literal('DZD'),
@@ -38,16 +39,16 @@ const schema = z
     categoryIds: z.array(z.string().min(1).max(128)),
   })
   .superRefine((value, ctx) => {
-    if (value.accessClass === 'PAID' && priceToMinor(value.priceMinor)! <= 0)
+    if (value.accessClass === 'PAID' && priceToMinor(value.priceDzd)! <= 0)
       ctx.addIssue({
         code: 'custom',
-        path: ['priceMinor'],
+        path: ['priceDzd'],
         message: 'Un prix positif est requis.',
       });
-    if (value.accessClass === 'FREE' && priceToMinor(value.priceMinor)! !== 0)
+    if (value.accessClass === 'FREE' && priceToMinor(value.priceDzd)! !== 0)
       ctx.addIssue({
         code: 'custom',
-        path: ['priceMinor'],
+        path: ['priceDzd'],
         message: 'Une publication gratuite ne peut avoir de prix.',
       });
   });
@@ -64,7 +65,7 @@ function invalidate(slug: string, oldSlug?: string) {
   ])
     revalidatePath(path);
 }
-export async function savePublication(
+async function savePublicationInner(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
@@ -161,7 +162,7 @@ export async function savePublication(
           coverImage: v.coverImage,
           accessClass: v.accessClass,
           priceMinor:
-            v.accessClass === 'PAID' ? priceToMinor(v.priceMinor) : null,
+            v.accessClass === 'PAID' ? priceToMinor(v.priceDzd) : null,
           currency: v.accessClass === 'PAID' ? v.currency : null,
           publisherId: v.publisherId || null,
         };
@@ -232,4 +233,23 @@ export async function savePublication(
       };
     return { ok: false, message: 'Enregistrement impossible. Réessayez.' };
   }
+}
+
+export async function savePublication(
+  previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  const result = await savePublicationInner(previous, form);
+  if (result.ok) return result;
+  return {
+    ...result,
+    values: Object.fromEntries(
+      [...new Set(form.keys())].map((key) => [
+        key,
+        key === 'authorIds' || key === 'categoryIds'
+          ? form.getAll(key).map(String)
+          : String(form.get(key) ?? ''),
+      ]),
+    ),
+  };
 }

@@ -4,6 +4,7 @@ import { useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { mutateReference } from './actions';
+import { slugify } from '@/lib/slug';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,14 +34,6 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 
-export function slugify(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-}
 type Item = {
   id: string;
   name: string;
@@ -57,10 +50,12 @@ function Submit({ label }: { label: string }) {
     </Button>
   );
 }
-export function ReferenceEditor({
+function ReferenceEditorContent({
   kind,
   item,
+  onSuccess,
 }: {
+  onSuccess: () => void;
   kind: 'category' | 'publisher';
   item?: Item;
 }) {
@@ -77,10 +72,10 @@ export function ReferenceEditor({
     if (!state.message) return;
     if (state.ok) {
       toast.success(state.message);
-      queueMicrotask(() => setOpen(false));
+      queueMicrotask(onSuccess);
       router.refresh();
     } else toast.error(state.message);
-  }, [state, router]);
+  }, [state, router, onSuccess]);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -127,7 +122,11 @@ export function ReferenceEditor({
                 required
               />
               <FieldError
-                errors={state.errors?.name?.map((message) => ({ message }))}
+                errors={
+                  !state.ok && open
+                    ? state.errors?.name?.map((message) => ({ message }))
+                    : undefined
+                }
               />
             </Field>
             <Field>
@@ -143,7 +142,11 @@ export function ReferenceEditor({
                 required
               />
               <FieldError
-                errors={state.errors?.slug?.map((message) => ({ message }))}
+                errors={
+                  !state.ok && open
+                    ? state.errors?.slug?.map((message) => ({ message }))
+                    : undefined
+                }
               />
             </Field>
             {kind === 'publisher' && (
@@ -170,6 +173,24 @@ export function ReferenceEditor({
     </Dialog>
   );
 }
+export function ReferenceEditor({
+  kind,
+  item,
+}: {
+  kind: 'category' | 'publisher';
+  item?: Item;
+}) {
+  const [revision, setRevision] = useState(0);
+  return (
+    <ReferenceEditorContent
+      key={revision}
+      kind={kind}
+      item={item}
+      onSuccess={() => setRevision((n) => n + 1)}
+    />
+  );
+}
+
 export function ReferenceDelete({
   kind,
   item,
@@ -219,12 +240,7 @@ export function ReferenceDelete({
           <input type="hidden" name="slug" value={item.slug} />
           <AlertDialogFooter>
             <AlertDialogCancel type="button">Annuler</AlertDialogCancel>
-            <AlertDialogAction
-              type="submit"
-              className="bg-destructive text-destructive-foreground"
-            >
-              Confirmer la suppression
-            </AlertDialogAction>
+            <DeleteButton />
           </AlertDialogFooter>
         </form>
         {!state.ok && state.message && (
@@ -234,5 +250,20 @@ export function ReferenceDelete({
         )}
       </AlertDialogContent>
     </AlertDialog>
+  );
+}
+
+function DeleteButton() {
+  const { pending } = useFormStatus();
+  return (
+    <AlertDialogAction
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+      className="bg-destructive text-destructive-foreground"
+    >
+      {pending && <Spinner />}{' '}
+      {pending ? 'Suppression en cours…' : 'Confirmer la suppression'}
+    </AlertDialogAction>
   );
 }
