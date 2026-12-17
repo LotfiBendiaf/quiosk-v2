@@ -8,6 +8,12 @@ import { PublicationStatus } from '@/generated/prisma/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   Table,
   TableHeader,
   TableRow,
@@ -80,6 +86,11 @@ export default async function PublicationsPage({
           Gestion éditoriale du catalogue · {total} résultat(s)
         </p>
       </div>
+      <Button asChild>
+        <Link href="/administration/publications/nouveau">
+          Nouvelle publication
+        </Link>
+      </Button>
       <Form
         action="/administration/publications"
         className="flex flex-wrap items-end gap-3"
@@ -120,6 +131,7 @@ export default async function PublicationsPage({
                 <TableHead>Statut</TableHead>
                 <TableHead>Modification</TableHead>
                 <TableHead>Action</TableHead>
+                <TableHead>Navigation</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -145,6 +157,29 @@ export default async function PublicationsPage({
                       status={row.status}
                       title={row.title}
                     />
+                  </TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          Options
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem asChild>
+                          <Link href={`/administration/publications/${row.id}`}>
+                            Modifier
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <Link
+                            href={`/administration/publications/${row.id}/apercu`}
+                          >
+                            Aperçu privé
+                          </Link>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))}

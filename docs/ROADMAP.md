@@ -18,3 +18,7 @@ Radix-based component configuration, semantic tokens, form primitives, navigatio
 ## Phase 4.1 — suivi
 
 En cours : tableau de bord, politique de transitions et journal d'audit ajoutés au code. La migration et les tests d'intégration restent suspendus à la vérification de la branche Neon de développement. CRUD, éditions, médias, auteurs et utilisateurs ne sont pas terminés ; phase 4 non achevée.
+
+### Phase 4.2 — publications
+
+Migration d’audit appliquée sur la branche Neon de développement vérifiée. Routes de création, modification et aperçu privé, formulaire partagé et mutations transactionnelles implémentés. Tests d’intégration administrateur et navigateur encore requis avant de déclarer la phase 4.2 complète. Phase 4 globale reste en cours.

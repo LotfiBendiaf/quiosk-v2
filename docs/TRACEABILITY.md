@@ -39,3 +39,13 @@ UI architecture audit: `docs/UI_AUDIT.md`; component policy: `docs/COMPONENT_GUI
 - Tableau de bord : métriques réelles via Prisma, mais migration d'audit nécessaire.
 - Statuts : politique centralisée et validation de préparation ; audit transactionnel après migration.
 - CRUD, éditions, référentiels, médias, comptes et tests d'intégration : non terminés.
+
+### Phase 4.2
+
+| Exigence                  | Implémentation                                      | Validation                                              |
+| ------------------------- | --------------------------------------------------- | ------------------------------------------------------- |
+| Migration audit           | `prisma/migrations/20261217120000_editorial_audit`  | Appliquée sur `development` ; table et volumes vérifiés |
+| Création et édition       | Routes `nouveau`, `[id]`, action transactionnelle   | Typecheck et build ; intégration authentifiée à faire   |
+| Aperçu privé              | Route `[id]/apercu` avec `requireAdmin`             | Typecheck ; essai navigateur à faire                    |
+| Synchronisation catalogue | Invalidation des parcours publics et administratifs | Contrôle de code ; essai navigateur à faire             |
+| Tests métier              | Politique de transition                             | Tests unitaires réussis ; scénarios E2E à faire         |

@@ -1,0 +1,355 @@
+'use client';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useActionState, useEffect, useState } from 'react';
+import { useFormStatus } from 'react-dom';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { savePublication } from './crud-actions';
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldDescription,
+  FieldError,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { Separator } from '@/components/ui/separator';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import type {
+  Publication,
+  AuthorProfile,
+  Category,
+  Publisher,
+} from '@/generated/prisma/client';
+
+type RecordData = Publication & {
+  authors: { authorId: string }[];
+  categories: { categoryId: string }[];
+};
+function Submit({ editing }: { editing: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <Button disabled={pending}>
+      {pending && <Spinner />}
+      {editing ? 'Enregistrer les modifications' : 'Enregistrer le brouillon'}
+    </Button>
+  );
+}
+const selectClass =
+  'flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm';
+export function PublicationForm({
+  publication,
+  authors,
+  categories,
+  publishers,
+}: {
+  publication?: RecordData;
+  authors: Pick<AuthorProfile, 'id' | 'displayName'>[];
+  categories: Pick<Category, 'id' | 'name'>[];
+  publishers: Pick<Publisher, 'id' | 'name'>[];
+}) {
+  const [state, action] = useActionState(savePublication, {
+    ok: false,
+    message: '',
+  });
+  const router = useRouter();
+  const [dirty, setDirty] = useState(false);
+  const [access, setAccess] = useState(publication?.accessClass ?? 'PAID');
+  useEffect(() => {
+    if (!state.message) return;
+    if (state.ok) {
+      toast.success(state.message);
+      if (state.id) router.push(`/administration/publications/${state.id}`);
+    } else toast.error(state.message);
+  }, [state, router]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  const error = (name: string) => (
+    <FieldError
+      errors={state.errors?.[name]?.map((message) => ({ message }))}
+    />
+  );
+  return (
+    <form action={action} onChange={() => setDirty(true)} className="space-y-6">
+      {publication && (
+        <>
+          <input type="hidden" name="id" value={publication.id} />
+          <input
+            type="hidden"
+            name="version"
+            value={publication.updatedAt.toISOString()}
+          />
+        </>
+      )}
+      <Card>
+        <CardHeader>
+          <CardTitle>Informations générales</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup className="grid gap-5 md:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="title">Titre</FieldLabel>
+              <Input
+                id="title"
+                name="title"
+                required
+                defaultValue={publication?.title}
+              />
+              {error('title')}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="subtitle">Sous-titre</FieldLabel>
+              <Input
+                id="subtitle"
+                name="subtitle"
+                defaultValue={publication?.subtitle ?? ''}
+              />
+              {error('subtitle')}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="slug">Slug</FieldLabel>
+              <Input
+                id="slug"
+                name="slug"
+                required
+                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                defaultValue={publication?.slug}
+              />
+              <FieldDescription>
+                Identifiant unique dans les URL publiques.
+              </FieldDescription>
+              {error('slug')}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="language">Langue</FieldLabel>
+              <Input
+                id="language"
+                name="language"
+                defaultValue={publication?.language ?? 'fr'}
+                required
+              />
+              {error('language')}
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="type">Type</FieldLabel>
+              <select
+                id="type"
+                name="type"
+                className={selectClass}
+                defaultValue={publication?.type ?? 'BOOK'}
+              >
+                <option value="BOOK">Livre</option>
+                <option value="MAGAZINE">Magazine</option>
+                <option value="PRESS">Presse</option>
+              </select>
+              {error('type')}
+            </Field>
+            <Field className="md:col-span-2">
+              <FieldLabel htmlFor="description">Description</FieldLabel>
+              <Textarea
+                id="description"
+                name="description"
+                rows={5}
+                defaultValue={publication?.description}
+              />
+              {error('description')}
+            </Field>
+          </FieldGroup>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Informations éditoriales</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <Field>
+            <FieldLabel htmlFor="attribution">Attribution affichée</FieldLabel>
+            <Input
+              id="attribution"
+              name="attribution"
+              defaultValue={publication?.attribution ?? ''}
+            />
+            {error('attribution')}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="publisherId">Maison d’édition</FieldLabel>
+            <select
+              id="publisherId"
+              name="publisherId"
+              className={selectClass}
+              defaultValue={publication?.publisherId ?? ''}
+            >
+              <option value="">Aucune</option>
+              {publishers.map((x) => (
+                <option value={x.id} key={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+            {error('publisherId')}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="authorIds">Auteurs</FieldLabel>
+            <select
+              id="authorIds"
+              name="authorIds"
+              multiple
+              className={selectClass + ' h-32'}
+              defaultValue={publication?.authors.map((x) => x.authorId) ?? []}
+            >
+              {authors.map((x) => (
+                <option value={x.id} key={x.id}>
+                  {x.displayName}
+                </option>
+              ))}
+            </select>
+            <FieldDescription>
+              Sélection multiple : maintenir Ctrl ou Cmd.
+            </FieldDescription>
+            {error('authorIds')}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="categoryIds">Catégories</FieldLabel>
+            <select
+              id="categoryIds"
+              name="categoryIds"
+              multiple
+              className={selectClass + ' h-32'}
+              defaultValue={
+                publication?.categories.map((x) => x.categoryId) ?? []
+              }
+            >
+              {categories.map((x) => (
+                <option value={x.id} key={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+            {error('categoryIds')}
+          </Field>
+          <Field>
+            <FieldLabel>Date de première publication</FieldLabel>
+            <p className="text-sm text-muted-foreground">
+              {publication?.publishedAt
+                ? new Intl.DateTimeFormat('fr-DZ', {
+                    dateStyle: 'long',
+                  }).format(publication.publishedAt)
+                : 'Définie lors de la première publication.'}
+            </p>
+          </Field>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Couverture</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Field>
+            <FieldLabel htmlFor="coverImage">
+              Référence de couverture
+            </FieldLabel>
+            <Input
+              id="coverImage"
+              name="coverImage"
+              type="url"
+              placeholder="https://…"
+              defaultValue={publication?.coverImage}
+            />
+            <FieldDescription>
+              URL HTTPS d’une couverture existante. Aucun transfert de fichier
+              n’est disponible à cette étape.
+            </FieldDescription>
+            {error('coverImage')}
+          </Field>
+          {publication?.coverImage && (
+            <Image
+              unoptimized
+              width={112}
+              height={160}
+              src={publication.coverImage}
+              alt="Aperçu de la couverture"
+              className="mt-4 h-40 w-28 object-cover"
+            />
+          )}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Informations commerciales</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-5 md:grid-cols-2">
+          <Field>
+            <FieldLabel htmlFor="accessClass">Accès</FieldLabel>
+            <select
+              id="accessClass"
+              name="accessClass"
+              className={selectClass}
+              value={access}
+              onChange={(e) => setAccess(e.target.value as 'FREE' | 'PAID')}
+            >
+              <option value="FREE">Gratuit</option>
+              <option value="PAID">Payant</option>
+            </select>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="priceMinor">Prix (centimes DZD)</FieldLabel>
+            <Input
+              id="priceMinor"
+              name="priceMinor"
+              type="number"
+              min={access === 'PAID' ? 1 : 0}
+              step="1"
+              key={access}
+              defaultValue={
+                access === 'FREE' ? 0 : (publication?.priceMinor ?? 0)
+              }
+              readOnly={access === 'FREE'}
+            />
+            {error('priceMinor')}
+          </Field>
+          <input type="hidden" name="currency" value="DZD" />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Informations de publication</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm text-muted-foreground">
+          Statut : {publication?.status ?? 'DRAFT'} · Création :{' '}
+          {publication?.createdAt.toLocaleDateString('fr-DZ') ??
+            'À enregistrer'}{' '}
+          · Modification :{' '}
+          {publication?.updatedAt.toLocaleDateString('fr-DZ') ??
+            'À enregistrer'}
+        </CardContent>
+      </Card>
+      <Separator />
+      {!state.ok && state.message && <FieldError>{state.message}</FieldError>}
+      <div className="flex flex-wrap gap-3">
+        <Submit editing={!!publication} />
+        <Button asChild variant="outline">
+          <Link href="/administration/publications">Annuler</Link>
+        </Button>
+        {publication && (
+          <Button asChild variant="secondary">
+            <Link
+              href={`/administration/publications/${publication.id}/apercu`}
+            >
+              Aperçu privé
+            </Link>
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
