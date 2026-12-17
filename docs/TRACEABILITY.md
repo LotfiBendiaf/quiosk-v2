@@ -18,6 +18,10 @@ La maquette est une preuve fonctionnelle, pas une source de données métier con
 À confirmer : prix et quotas du Pass (1 500 DZD / 20 lectures ; 3 500 DZD / illimité), catalogue partenaire, hors-ligne, prix des publications, conditions d’achat, éditions réelles et droits associés.
 
 ## Phase 3
+
+Phase 3.2 : boîte de courriel de test strictement locale, procédure manuelle de promotion d'un compte vérifié, scénario d'intégration HTTP dédié. Livraison Resend réelle non validée faute de configuration. Les routes auteur et administration ne sont pas encore implémentées ; leurs contrôles d'accès doivent être testés lors de leur création.
+
+Validation du 17 décembre : scénario HTTP d'authentification réussi sur Neon développement ; pages publiques principales répondent en HTTP 200, mais le rendu partiel empêche de conclure sur les états métier à partir du seul code HTTP. `pnpm lint` et `pnpm typecheck` réussissent ; `pnpm build` échoue sur l'interdiction système de liaison à un port dans Turbopack/PostCSS, `pnpm exec next build --webpack` réussit. Les tests de favoris multi-comptes, sessions expirées, filtres et statut de publication au niveau du contenu demeurent à compléter avant la phase 4.
 Le catalogue public passe sur Prisma avec restriction `PUBLISHED`, recherche et filtres côté serveur. La création de compte, la session et les favoris persistants sont câblés mais non validés bout en bout sans Neon/Resend. Les sections bibliothèque et abonnement restent vides. Les titres, couvertures et prix du seed demeurent démonstratifs.
 
 ## Phase 3.1 — constat

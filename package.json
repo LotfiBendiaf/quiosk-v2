@@ -14,7 +14,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "admin:bootstrap": "tsx scripts/bootstrap-admin.ts",
+    "test:auth": "node --env-file=.env scripts/auth-integration.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

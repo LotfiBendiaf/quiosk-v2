@@ -4,9 +4,19 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { getDb } from './db';
 import { z } from 'zod';
 import { Resend } from 'resend';
+import { appendFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 const emailConfig = z.object({ RESEND_API_KEY: z.string().min(1), EMAIL_FROM: z.email() }).safeParse(process.env);
 async function sendEmail(to: string, subject: string, url: string) {
-  if (!emailConfig.success) throw new Error('Service de courriel indisponible');
+  if (!emailConfig.success) {
+    if (process.env.NODE_ENV !== 'production' && process.env.AUTH_DEV_MAILBOX === '1') {
+      const directory = join(process.cwd(), '.auth-dev-mailbox');
+      await mkdir(directory, { recursive: true, mode: 0o700 });
+      await appendFile(join(directory, 'messages.jsonl'), `${JSON.stringify({ to, subject, url, createdAt: new Date().toISOString() })}\n`, { mode: 0o600 });
+      return;
+    }
+    throw new Error('Service de courriel indisponible');
+  }
   const { error } = await new Resend(emailConfig.data.RESEND_API_KEY).emails.send({ from: emailConfig.data.EMAIL_FROM, to, subject, text: `Ouvrez ce lien pour continuer : ${url}` });
   if (error) throw new Error('Envoi du courriel impossible');
 }
