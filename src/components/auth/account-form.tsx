@@ -20,18 +20,26 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
     const data = new FormData(event.currentTarget);
     const email = String(data.get('email')).trim();
     const password = String(data.get('password'));
-    const result =
-      mode === 'login'
+    let result;
+    try {
+      result = mode === 'login'
         ? await client.signIn.email({ email, password })
         : await client.signUp.email({
             name: String(data.get('name')).trim(),
             email,
             password,
           });
+    } catch {
+      setError('Le service est momentanément indisponible. Réessayez dans un instant.');
+      setPending(false);
+      return;
+    }
     setPending(false);
     if (result.error) {
       setError(
-        'Connexion impossible. Vérifiez vos informations ou votre adresse e-mail.',
+        mode === 'login'
+          ? 'Connexion impossible. Vérifiez vos informations ou votre adresse e-mail.'
+          : 'Inscription impossible. Vérifiez vos informations et réessayez.',
       );
       return;
     }
@@ -44,38 +52,36 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
     router.refresh();
   }
   return (
-    <form onSubmit={submit} className="mt-10 space-y-6">
+    <form onSubmit={submit} className="mt-8 space-y-5">
       {mode === 'register' && (
         <Field>
-          <FieldLabel className="text-rose" htmlFor="name">
-            Nom
+          <FieldLabel className="text-sm font-medium text-ivory" htmlFor="name">Votre nom</FieldLabel>
             <Input
               id="name"
               name="name"
               required
               minLength={2}
               autoComplete="name"
-              className="mt-2 w-full border-wine bg-burgundy text-ivory"
+              placeholder="Comment vous appeler ?"
+              className="h-12 w-full border-wine bg-ink/40 px-4 text-ivory placeholder:text-rose/60"
             />
-          </FieldLabel>
         </Field>
       )}
       <Field>
-        <FieldLabel className="text-rose" htmlFor="email">
-          Adresse e-mail
+        <FieldLabel className="text-sm font-medium text-ivory" htmlFor="email">Adresse e-mail</FieldLabel>
           <Input
             id="email"
             name="email"
             required
             type="email"
             autoComplete="email"
-            className="mt-2 w-full border-wine bg-burgundy text-ivory"
+            placeholder="vous@exemple.com"
+            className="h-12 w-full border-wine bg-ink/40 px-4 text-ivory placeholder:text-rose/60"
           />
-        </FieldLabel>
       </Field>
       <Field>
-        <FieldLabel className="text-rose" htmlFor="password">
-          Mot de passe
+        <FieldLabel className="text-sm font-medium text-ivory" htmlFor="password">Mot de passe</FieldLabel>
+        <div className="relative">
           <Input
             id="password"
             name="password"
@@ -85,33 +91,29 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
             autoComplete={
               mode === 'register' ? 'new-password' : 'current-password'
             }
-            className="mt-2 w-full border-wine bg-burgundy text-ivory"
+            className="h-12 w-full border-wine bg-ink/40 px-4 pr-24 text-ivory"
           />
-        </FieldLabel>
+          <Button type="button" onClick={() => setVisible(!visible)} variant="ghost" aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={visible} className="absolute inset-y-1 right-1 h-auto px-3 text-xs text-champagne hover:text-ivory">
+            {visible ? 'Masquer' : 'Afficher'}
+          </Button>
+        </div>
+        {mode === 'register' && <p className="text-xs text-rose">12 caractères minimum.</p>}
       </Field>
-      <Button
-        type="button"
-        onClick={() => setVisible(!visible)}
-        variant="link"
-        className="text-sm text-champagne underline"
-      >
-        {visible ? 'Masquer' : 'Afficher'} le mot de passe
-      </Button>
       {mode === 'login' && (
-        <p className="text-sm">
+        <p className="text-right text-sm">
           <Link
             href="/mot-de-passe-oublie"
-            className="text-champagne underline"
+            className="text-champagne underline underline-offset-4 hover:text-ivory"
           >
             Mot de passe oublié ?
           </Link>
         </p>
       )}
-      {error && <FieldError role="alert">{error}</FieldError>}
+      {error && <FieldError>{error}</FieldError>}
       <Button
         type="submit"
         disabled={pending}
-        className="block w-full rounded-full bg-champagne px-6 py-3 font-semibold text-ink disabled:opacity-50"
+        className="mt-2 h-12 w-full rounded-full bg-champagne px-6 font-semibold text-ink hover:bg-ivory disabled:opacity-50"
       >
         {pending
           ? 'Veuillez patienter…'
@@ -119,7 +121,7 @@ export function AccountForm({ mode }: { mode: 'login' | 'register' }) {
             ? 'Se connecter'
             : 'Créer mon compte'}
       </Button>
-      <p className="text-center text-sm text-rose">
+      <p className="border-t border-wine pt-6 text-center text-sm text-rose">
         {mode === 'login' ? (
           <>
             Pas encore de compte ?{' '}
