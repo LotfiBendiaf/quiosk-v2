@@ -22,3 +22,5 @@ En cours : tableau de bord, politique de transitions et journal d'audit ajoutés
 ### Phase 4.2 — publications
 
 Migration d’audit appliquée sur la branche Neon de développement vérifiée. Routes de création, modification et aperçu privé, formulaire partagé et mutations transactionnelles implémentés. Tests d’intégration administrateur et navigateur encore requis avant de déclarer la phase 4.2 complète. Phase 4 globale reste en cours.
+
+- Phase 4.3 : gestion des catégories et maisons d’édition ; validation d'intégration authentifiée sur Neon à compléter avant clôture.

@@ -6,6 +6,8 @@ import { useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { savePublication } from './crud-actions';
+import { slugify } from '../references/reference-controls';
+import { isTrustedCover } from '@/server/publication-input';
 import {
   Field,
   FieldGroup,
@@ -58,11 +60,17 @@ export function PublicationForm({
   });
   const router = useRouter();
   const [dirty, setDirty] = useState(false);
+  const [title, setTitle] = useState(publication?.title ?? '');
+  const [slug, setSlug] = useState(publication?.slug ?? '');
+  const [slugManual, setSlugManual] = useState(!!publication);
+  const [cover, setCover] = useState(publication?.coverImage ?? '');
   const [access, setAccess] = useState(publication?.accessClass ?? 'PAID');
   useEffect(() => {
     if (!state.message) return;
     if (state.ok) {
       toast.success(state.message);
+      queueMicrotask(() => setDirty(false));
+      router.refresh();
       if (state.id) router.push(`/administration/publications/${state.id}`);
     } else toast.error(state.message);
   }, [state, router]);
@@ -103,7 +111,11 @@ export function PublicationForm({
                 id="title"
                 name="title"
                 required
-                defaultValue={publication?.title}
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (!slugManual) setSlug(slugify(e.target.value));
+                }}
               />
               {error('title')}
             </Field>
@@ -123,7 +135,11 @@ export function PublicationForm({
                 name="slug"
                 required
                 pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                defaultValue={publication?.slug}
+                value={slug}
+                onChange={(e) => {
+                  setSlug(e.target.value);
+                  setSlugManual(true);
+                }}
               />
               <FieldDescription>
                 Identifiant unique dans les URL publiques.
@@ -261,9 +277,10 @@ export function PublicationForm({
             <Input
               id="coverImage"
               name="coverImage"
-              type="url"
-              placeholder="https://…"
-              defaultValue={publication?.coverImage}
+              type="text"
+              placeholder="/couvertures/exemple.webp ou HTTPS"
+              value={cover}
+              onChange={(e) => setCover(e.target.value)}
             />
             <FieldDescription>
               URL HTTPS d’une couverture existante. Aucun transfert de fichier
@@ -271,12 +288,12 @@ export function PublicationForm({
             </FieldDescription>
             {error('coverImage')}
           </Field>
-          {publication?.coverImage && (
+          {cover && isTrustedCover(cover) && (
             <Image
               unoptimized
               width={112}
               height={160}
-              src={publication.coverImage}
+              src={cover}
               alt="Aperçu de la couverture"
               className="mt-4 h-40 w-28 object-cover"
             />
@@ -302,16 +319,18 @@ export function PublicationForm({
             </select>
           </Field>
           <Field>
-            <FieldLabel htmlFor="priceMinor">Prix (centimes DZD)</FieldLabel>
+            <FieldLabel htmlFor="priceMinor">Prix (DZD)</FieldLabel>
             <Input
               id="priceMinor"
               name="priceMinor"
               type="number"
-              min={access === 'PAID' ? 1 : 0}
-              step="1"
+              min={access === 'PAID' ? 0.01 : 0}
+              step="0.01"
               key={access}
               defaultValue={
-                access === 'FREE' ? 0 : (publication?.priceMinor ?? 0)
+                access === 'FREE'
+                  ? 0
+                  : ((publication?.priceMinor ?? 0) / 100).toFixed(2)
               }
               readOnly={access === 'FREE'}
             />
@@ -325,7 +344,18 @@ export function PublicationForm({
           <CardTitle>Informations de publication</CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
-          Statut : {publication?.status ?? 'DRAFT'} · Création :{' '}
+          Statut :{' '}
+          {
+            (
+              {
+                DRAFT: 'Brouillon',
+                IN_REVIEW: 'En révision',
+                PUBLISHED: 'Publiée',
+                ARCHIVED: 'Archivée',
+              } as const
+            )[publication?.status ?? 'DRAFT']
+          }{' '}
+          · Création :{' '}
           {publication?.createdAt.toLocaleDateString('fr-DZ') ??
             'À enregistrer'}{' '}
           · Modification :{' '}

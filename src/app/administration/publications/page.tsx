@@ -39,6 +39,7 @@ const labels: Record<PublicationStatus, string> = {
 const querySchema = z.object({
   q: z.string().max(100).optional(),
   status: z.enum(statuses).optional(),
+  publisherId: z.string().max(128).optional(),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
 });
 export default async function PublicationsPage({
@@ -51,14 +52,16 @@ export default async function PublicationsPage({
   const parsed = querySchema.safeParse({
     q: raw.q,
     status: raw.status || undefined,
+    publisherId: raw.publisherId || undefined,
     page: raw.page ?? 1,
   });
-  const { q, status, page } = parsed.success
+  const { q, status, publisherId, page } = parsed.success
     ? parsed.data
-    : { q: undefined, status: undefined, page: 1 };
+    : { q: undefined, status: undefined, publisherId: undefined, page: 1 };
   const where = {
     ...(q ? { title: { contains: q, mode: 'insensitive' as const } } : {}),
     ...(status ? { status } : {}),
+    ...(publisherId ? { publisherId } : {}),
   };
   const db = getDb();
   const total = await db.publication.count({ where });
@@ -77,7 +80,7 @@ export default async function PublicationsPage({
     },
   });
   const url = (n: number) =>
-    `/administration/publications?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), page: String(n) })}`;
+    `/administration/publications?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), ...(publisherId ? { publisherId } : {}), page: String(n) })}`;
   return (
     <div className="space-y-6">
       <div>

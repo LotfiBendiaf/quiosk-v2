@@ -29,3 +29,9 @@ Le 17 décembre 2026, les deux URL ont été rapprochées de l’endpoint Neon `
 Le registre shadcn `new-york` configuré n’a pas fourni `native-select`, même avec la CLI courante. `Textarea`, `Card` et `Checkbox` proviennent du registre officiel ; les listes de sélection restent des éléments HTML natifs accessibles, cohérents avec les primitives Radix déjà installées.
 
 Les tests unitaires de politique éditoriale passent. Les routes d’administration, de création et d’aperçu privé ont été testées sans session : le flux Next.js redirige vers `/connexion`. Après implémentation, les volumes de développement restent 12 publications et 6 utilisateurs ; aucune entrée d’audit n’a été créée par les contrôles de lecture. Les scénarios d’intégration authentifiés de création/modification/publication et l’essai navigateur administrateur ne sont pas encore validés ; la phase 4.2 ne doit pas être considérée terminée sur cette seule base. Aucun achat réel n’est activé.
+
+## Phase 4.3 : référentiels
+
+Les routes `/administration/categories` et `/administration/editeurs` permettent recherche et pagination côté serveur, création, modification et suppression contrôlée. Chaque mutation vérifie le rôle administrateur, valide les données avec Zod, et écrit l'audit dans une transaction sérialisable. Les clés étrangères restrictives empêchent la suppression de référentiels utilisés, y compris en cas de concurrence. Les slugs sont uniques. Le prix du formulaire est exprimé en DZD et converti côté serveur en centimes entiers. Les couvertures internes et les hôtes HTTPS approuvés sont acceptés.
+
+Les tests d'intégration sur Neon restent à exécuter après confirmation de la cible : l'environnement local de ce worktree ne correspond pas à l'endpoint de développement consigné ci-dessus.

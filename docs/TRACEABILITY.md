@@ -49,3 +49,5 @@ UI architecture audit: `docs/UI_AUDIT.md`; component policy: `docs/COMPONENT_GUI
 | Aperçu privé              | Route `[id]/apercu` avec `requireAdmin`             | Typecheck ; essai navigateur à faire                    |
 | Synchronisation catalogue | Invalidation des parcours publics et administratifs | Contrôle de code ; essai navigateur à faire             |
 | Tests métier              | Politique de transition                             | Tests unitaires réussis ; scénarios E2E à faire         |
+
+- Phase 4.3 : Category/Publisher → écrans d'administration, actions Zod transactionnelles, audit, contraintes restrictives ; publication → conversion DZD exacte et validation des références de couverture. Vérification Neon authentifiée en attente de confirmation de l'endpoint.

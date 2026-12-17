@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { Prisma } from '@/generated/prisma/client';
 import { requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
+import { priceToMinor, isTrustedCover } from '@/server/publication-input';
 
 export type FormResult = {
   ok: boolean;
@@ -24,26 +25,26 @@ const schema = z
     language: text.min(2).max(10),
     attribution: text.max(200),
     coverImage: text.refine(
-      (value) =>
-        !value ||
-        (value.startsWith('https://') && z.url().safeParse(value).success),
-      'Une URL HTTPS valide est requise.',
+      isTrustedCover,
+      'Référence de couverture non approuvée.',
     ),
     accessClass: z.enum(['FREE', 'PAID']),
-    priceMinor: z.coerce.number().int().min(0).max(100000000),
+    priceMinor: z
+      .string()
+      .refine((value) => priceToMinor(value) !== null, 'Prix DZD invalide.'),
     currency: z.literal('DZD'),
     publisherId: z.string(),
     authorIds: z.array(z.string().min(1).max(128)),
     categoryIds: z.array(z.string().min(1).max(128)),
   })
   .superRefine((value, ctx) => {
-    if (value.accessClass === 'PAID' && value.priceMinor <= 0)
+    if (value.accessClass === 'PAID' && priceToMinor(value.priceMinor)! <= 0)
       ctx.addIssue({
         code: 'custom',
         path: ['priceMinor'],
         message: 'Un prix positif est requis.',
       });
-    if (value.accessClass === 'FREE' && value.priceMinor !== 0)
+    if (value.accessClass === 'FREE' && priceToMinor(value.priceMinor)! !== 0)
       ctx.addIssue({
         code: 'custom',
         path: ['priceMinor'],
@@ -159,7 +160,8 @@ export async function savePublication(
           attribution: v.attribution || null,
           coverImage: v.coverImage,
           accessClass: v.accessClass,
-          priceMinor: v.accessClass === 'PAID' ? v.priceMinor : null,
+          priceMinor:
+            v.accessClass === 'PAID' ? priceToMinor(v.priceMinor) : null,
           currency: v.accessClass === 'PAID' ? v.currency : null,
           publisherId: v.publisherId || null,
         };

@@ -17,7 +17,9 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "admin:bootstrap": "tsx scripts/bootstrap-admin.ts",
-    "test:auth": "node --env-file=.env scripts/auth-integration.mjs"
+    "test:auth": "node --env-file=.env scripts/auth-integration.mjs",
+    "test:editorial": "tsx --test scripts/editorial-policy.test.ts",
+    "test:validation": "tsx --test scripts/publication-input.test.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

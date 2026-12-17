@@ -1,6 +1,6 @@
 export const instant = false;
 import Link from 'next/link';
-import { BookOpen, ExternalLink, LayoutDashboard } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { requireAdmin } from '@/server/authorization';
 import {
   SidebarProvider,
@@ -22,6 +22,7 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
 } from '@/components/ui/breadcrumb';
+import { AdminNavigation, AdminBreadcrumb } from './admin-navigation';
 import { AccountMenu } from '@/components/auth/account-menu';
 export default async function AdministrationLayout({
   children,
@@ -41,22 +42,7 @@ export default async function AdministrationLayout({
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Éditorial</SidebarGroupLabel>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <Link href="/administration">
-                    <LayoutDashboard /> Vue d’ensemble
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <Link href="/administration/publications">
-                    <BookOpen /> Publications
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
+            <AdminNavigation />
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
@@ -82,6 +68,7 @@ export default async function AdministrationLayout({
                     Administration
                   </BreadcrumbLink>
                 </BreadcrumbItem>
+                <AdminBreadcrumb />
               </BreadcrumbList>
             </Breadcrumb>
           </div>
