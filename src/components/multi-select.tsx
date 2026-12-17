@@ -20,12 +20,14 @@ import {
 type Option = { id: string; label: string };
 export function MultiSelect({
   name,
+  id,
   label,
   options,
   value,
   onChange,
 }: {
   name: string;
+  id: string;
   label: string;
   options: Option[];
   value: string[];
@@ -40,11 +42,13 @@ export function MultiSelect({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            id={id}
             type="button"
             variant="outline"
             role="combobox"
             aria-expanded={open}
             aria-label={label}
+            aria-controls={`${id}-options`}
             className="h-auto min-h-9 w-full justify-start whitespace-normal"
           >
             {value.length ? (
@@ -66,7 +70,7 @@ export function MultiSelect({
         >
           <Command>
             <CommandInput placeholder={`Rechercher ${label.toLowerCase()}…`} />
-            <CommandList>
+            <CommandList id={`${id}-options`}>
               <CommandEmpty>Aucun résultat.</CommandEmpty>
               {options.map((option) => (
                 <CommandItem

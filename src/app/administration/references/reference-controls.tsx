@@ -24,7 +24,6 @@ import {
 } from '@/components/ui/dialog';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -67,6 +66,7 @@ function ReferenceEditorContent({
   const [name, setName] = useState(item?.name ?? '');
   const [slug, setSlug] = useState(item?.slug ?? '');
   const [manual, setManual] = useState(!!item);
+  const [description, setDescription] = useState(item?.description ?? '');
   const router = useRouter();
   useEffect(() => {
     if (!state.message) return;
@@ -157,7 +157,8 @@ function ReferenceEditorContent({
                 <Textarea
                   id={`description-${item?.id ?? kind}`}
                   name="description"
-                  defaultValue={item?.description ?? ''}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
                 />
               </Field>
             )}
@@ -199,7 +200,7 @@ export function ReferenceDelete({
   item: Item;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState(mutateReference, {
+  const [state, action, pending] = useActionState(mutateReference, {
     ok: false,
     message: '',
   });
@@ -213,7 +214,12 @@ export function ReferenceDelete({
     } else toast.error(state.message);
   }, [state, router]);
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!pending) setOpen(next);
+      }}
+    >
       <AlertDialogTrigger asChild>
         <Button variant="destructive" size="sm">
           Supprimer
@@ -239,7 +245,9 @@ export function ReferenceDelete({
           <input type="hidden" name="name" value={item.name} />
           <input type="hidden" name="slug" value={item.slug} />
           <AlertDialogFooter>
-            <AlertDialogCancel type="button">Annuler</AlertDialogCancel>
+            <AlertDialogCancel type="button" disabled={pending}>
+              Annuler
+            </AlertDialogCancel>
             <DeleteButton />
           </AlertDialogFooter>
         </form>
@@ -256,7 +264,7 @@ export function ReferenceDelete({
 function DeleteButton() {
   const { pending } = useFormStatus();
   return (
-    <AlertDialogAction
+    <Button
       type="submit"
       disabled={pending}
       aria-busy={pending}
@@ -264,6 +272,6 @@ function DeleteButton() {
     >
       {pending && <Spinner />}{' '}
       {pending ? 'Suppression en cours…' : 'Confirmer la suppression'}
-    </AlertDialogAction>
+    </Button>
   );
 }

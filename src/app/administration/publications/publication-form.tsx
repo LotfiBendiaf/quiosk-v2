@@ -72,6 +72,12 @@ export function PublicationForm({
   const [slugManual, setSlugManual] = useState(!!publication);
   const [cover, setCover] = useState(publication?.coverImage ?? '');
   const [access, setAccess] = useState(publication?.accessClass ?? 'PAID');
+  const [paidPrice, setPaidPrice] = useState(
+    (state.values?.priceDzd as string | undefined) ??
+      (publication?.priceMinor
+        ? (publication.priceMinor / 100).toFixed(2)
+        : ''),
+  );
   useEffect(() => {
     if (!state.message) return;
     if (state.ok) {
@@ -247,22 +253,30 @@ export function PublicationForm({
           <Field>
             <FieldLabel htmlFor="authorIds">Auteurs</FieldLabel>
             <MultiSelect
+              id="authorIds"
               name="authorIds"
               label="Auteurs"
               options={authors.map((x) => ({ id: x.id, label: x.displayName }))}
               value={authorIds}
-              onChange={setAuthorIds}
+              onChange={(ids) => {
+                setAuthorIds(ids);
+                setDirty(true);
+              }}
             />
             {error('authorIds')}
           </Field>
           <Field>
             <FieldLabel htmlFor="categoryIds">Catégories</FieldLabel>
             <MultiSelect
+              id="categoryIds"
               name="categoryIds"
               label="Catégories"
               options={categories.map((x) => ({ id: x.id, label: x.name }))}
               value={categoryIds}
-              onChange={setCategoryIds}
+              onChange={(ids) => {
+                setCategoryIds(ids);
+                setDirty(true);
+              }}
             />
             {error('categoryIds')}
           </Field>
@@ -339,12 +353,8 @@ export function PublicationForm({
               type="number"
               min={access === 'PAID' ? 0.01 : 0}
               step="0.01"
-              defaultValue={
-                (state.values?.priceDzd as string | undefined) ??
-                (access === 'FREE'
-                  ? 0
-                  : ((publication?.priceMinor ?? 0) / 100).toFixed(2))
-              }
+              value={access === 'FREE' ? '0' : paidPrice}
+              onChange={(e) => setPaidPrice(e.target.value)}
               readOnly={access === 'FREE'}
             />
             {error('priceDzd')}
