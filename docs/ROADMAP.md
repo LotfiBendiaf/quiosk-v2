@@ -14,3 +14,7 @@ Base de développement connectée, migrations et seed de démonstration appliqu�
 ## Phase 3.3 UI architecture
 
 Radix-based component configuration, semantic tokens, form primitives, navigation forms and loading boundaries established. Remaining before administration: complete interaction and browser regression review, then install table, pagination, breadcrumb and sidebar only when used.
+
+## Phase 4.1 — suivi
+
+En cours : tableau de bord, politique de transitions et journal d'audit ajoutés au code. La migration et les tests d'intégration restent suspendus à la vérification de la branche Neon de développement. CRUD, éditions, médias, auteurs et utilisateurs ne sont pas terminés ; phase 4 non achevée.

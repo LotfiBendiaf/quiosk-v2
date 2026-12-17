@@ -33,3 +33,9 @@ Contrôles qualité : `pnpm lint` et `pnpm typecheck` réussis. `pnpm build` éc
 ## Phase 3.3
 
 UI architecture audit: `docs/UI_AUDIT.md`; component policy: `docs/COMPONENT_GUIDELINES.md`; shadcn configuration: `components.json`; semantic tokens: `src/app/globals.css`; GET forms: search and Comptoir routes; route loading: App Router `loading.tsx` files.
+
+## Phase 4.1 (partielle)
+
+- Tableau de bord : métriques réelles via Prisma, mais migration d'audit nécessaire.
+- Statuts : politique centralisée et validation de préparation ; audit transactionnel après migration.
+- CRUD, éditions, référentiels, médias, comptes et tests d'intégration : non terminés.

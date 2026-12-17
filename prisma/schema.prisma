@@ -46,6 +46,7 @@ model User {
   accounts Account[]
   authorProfile AuthorProfile?
   favorites Favorite[]
+  auditLogs AuditLog[]
 }
 model Session {
   id String @id @default(cuid())
@@ -178,4 +179,17 @@ model Favorite {
   createdAt DateTime @default(now())
   @@id([userId, publicationId])
   @@index([publicationId])
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  actorId String
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action String
+  entityType String
+  entityId String
+  metadata Json?
+  createdAt DateTime @default(now())
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
 }

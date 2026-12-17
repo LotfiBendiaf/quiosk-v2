@@ -15,3 +15,7 @@ Les futurs modèles (commandes, paiements, abonnements, droits, progression et r
 ## Validation du 16 décembre 2026
 
 Projet Neon `quiosk` (`floral-smoke-56078121`), branche non protégée `development` (`br-patient-sea-bdacxdje`), base `neondb` : cible des deux URL vérifiée sans révéler les identifiants. `DATABASE_URL` est poolée ; `DIRECT_URL` est directe. Connexion MCP réussie. Deux migrations appliquées, statut à jour, 13 tables publiques. Le seed de démonstration a réussi deux fois : 12 publications publiées et 11 catégories après la seconde exécution. `pnpm db` a été tenté deux fois mais aucun script `db` n’existe ; `pnpm db:seed` et `prisma migrate deploy` ont été utilisés. Le prix par numéro reste une exigence de modèle avant toute vente individuelle de numéros.
+
+## Journal éditorial (migration en attente)
+
+`AuditLog` relie l'identité administrateur aux actions éditoriales avec date et métadonnées non sensibles. La migration `20261217120000_editorial_audit` n'a pas été appliquée : la cible Neon de développement doit être vérifiée explicitement avant exécution.

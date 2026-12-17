@@ -21,7 +21,8 @@ import {
   EmptyTitle,
   EmptyDescription,
 } from '@/components/ui/empty';
-import { updatePublicationStatus } from './actions';
+import { StatusForm } from './status-form';
+import { Field, FieldLabel } from '@/components/ui/field';
 const statuses = ['DRAFT', 'IN_REVIEW', 'PUBLISHED', 'ARCHIVED'] as const;
 const labels: Record<PublicationStatus, string> = {
   DRAFT: 'Brouillon',
@@ -32,7 +33,7 @@ const labels: Record<PublicationStatus, string> = {
 const querySchema = z.object({
   q: z.string().max(100).optional(),
   status: z.enum(statuses).optional(),
-  page: z.coerce.number().int().positive().catch(1),
+  page: z.coerce.number().int().min(1).max(1000).catch(1),
 });
 export default async function PublicationsPage({
   searchParams,
@@ -54,22 +55,21 @@ export default async function PublicationsPage({
     ...(status ? { status } : {}),
   };
   const db = getDb();
-  const [total, rows] = await Promise.all([
-    db.publication.count({ where }),
-    db.publication.findMany({
-      where,
-      orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
-      skip: (page - 1) * 20,
-      take: 20,
-      select: {
-        id: true,
-        title: true,
-        type: true,
-        status: true,
-        updatedAt: true,
-      },
-    }),
-  ]);
+  const total = await db.publication.count({ where });
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(total / 20)));
+  const rows = await db.publication.findMany({
+    where,
+    orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+    skip: (currentPage - 1) * 20,
+    take: 20,
+    select: {
+      id: true,
+      title: true,
+      type: true,
+      status: true,
+      updatedAt: true,
+    },
+  });
   const url = (n: number) =>
     `/administration/publications?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), page: String(n) })}`;
   return (
@@ -84,13 +84,22 @@ export default async function PublicationsPage({
         action="/administration/publications"
         className="flex flex-wrap items-end gap-3"
       >
-        <label className="grid gap-1 text-sm">
-          Rechercher
-          <Input name="q" defaultValue={q} placeholder="Titre" />
-        </label>
-        <label className="grid gap-1 text-sm">
-          Statut
-          <select name="status" defaultValue={status || ''}>
+        <Field>
+          <FieldLabel htmlFor="publication-query">Rechercher</FieldLabel>
+          <Input
+            id="publication-query"
+            name="q"
+            defaultValue={q}
+            placeholder="Titre"
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="publication-status">Statut</FieldLabel>
+          <select
+            id="publication-status"
+            name="status"
+            defaultValue={status || ''}
+          >
             <option value="">Tous</option>
             {statuses.map((value) => (
               <option key={value} value={value}>
@@ -98,7 +107,7 @@ export default async function PublicationsPage({
               </option>
             ))}
           </select>
-        </label>
+        </Field>
         <Button type="submit">Filtrer</Button>
       </Form>
       {rows.length ? (
@@ -117,7 +126,13 @@ export default async function PublicationsPage({
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell className="font-medium">{row.title}</TableCell>
-                  <TableCell>{row.type}</TableCell>
+                  <TableCell>
+                    {
+                      { BOOK: 'Livre', MAGAZINE: 'Magazine', PRESS: 'Presse' }[
+                        row.type
+                      ]
+                    }
+                  </TableCell>
                   <TableCell>{labels[row.status]}</TableCell>
                   <TableCell>
                     {new Intl.DateTimeFormat('fr-DZ', {
@@ -125,26 +140,11 @@ export default async function PublicationsPage({
                     }).format(row.updatedAt)}
                   </TableCell>
                   <TableCell>
-                    <form
-                      action={updatePublicationStatus}
-                      className="flex gap-2"
-                    >
-                      <input type="hidden" name="id" value={row.id} />
-                      <select
-                        name="status"
-                        defaultValue={row.status}
-                        aria-label={`Statut de ${row.title}`}
-                      >
-                        {statuses.map((value) => (
-                          <option key={value} value={value}>
-                            {labels[value]}
-                          </option>
-                        ))}
-                      </select>
-                      <Button size="sm" type="submit">
-                        Enregistrer
-                      </Button>
-                    </form>
+                    <StatusForm
+                      id={row.id}
+                      status={row.status}
+                      title={row.title}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -160,13 +160,19 @@ export default async function PublicationsPage({
         </Empty>
       )}
       <nav aria-label="Pagination" className="flex gap-4">
-        <Button asChild variant="outline" aria-disabled={page <= 1}>
-          <Link href={url(Math.max(1, page - 1))}>Précédent</Link>
-        </Button>
-        <span className="self-center">Page {page}</span>
-        {page * 20 < total && (
+        {currentPage <= 1 ? (
+          <Button variant="outline" disabled>
+            Précédent
+          </Button>
+        ) : (
           <Button asChild variant="outline">
-            <Link href={url(page + 1)}>Suivant</Link>
+            <Link href={url(currentPage - 1)}>Précédent</Link>
+          </Button>
+        )}
+        <span className="self-center">Page {currentPage}</span>
+        {currentPage * 20 < total && (
+          <Button asChild variant="outline">
+            <Link href={url(currentPage + 1)}>Suivant</Link>
           </Button>
         )}
       </nav>

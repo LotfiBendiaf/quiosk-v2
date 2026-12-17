@@ -9,3 +9,7 @@ Les requêtes du catalogue imposent `PUBLISHED` côté serveur, y compris l’ac
 ## Contrôle du 16 décembre 2026
 
 Les URL de base restent dans `.env` ignoré par Git. La configuration Prisma échoue désormais explicitement si `DIRECT_URL` manque. Le runtime utilise seulement `DATABASE_URL` poolée ; le seed et les migrations utilisent la connexion directe. Les parcours authentifiés demeurent non validés de bout en bout faute de secret Better Auth et de configuration Resend.
+
+## Transitions éditoriales
+
+L'action de changement de statut exige une session administrateur, valide l'état source et cible, effectue une mise à jour conditionnelle et écrit l'audit dans la même transaction. La migration d'audit reste à appliquer après vérification de la cible de développement.
