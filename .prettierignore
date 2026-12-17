@@ -1,0 +1,16 @@
+# Dependencies and generated output
+node_modules/
+.agents/
+.codex/
+.next/
+out/
+build/
+coverage/
+src/generated/
+
+# External reference material
+references/client-maquette/
+
+# Package-manager metadata
+pnpm-lock.yaml
+skills-lock.json

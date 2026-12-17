@@ -7,4 +7,5 @@ Les requêtes du catalogue imposent `PUBLISHED` côté serveur, y compris l’ac
 À faire avant mise en production : tests d’intégration contre une base de développement, revue des paramètres Resend et d’origine, politique de conservation des données et supervision des erreurs.
 
 ## Contrôle du 16 décembre 2026
+
 Les URL de base restent dans `.env` ignoré par Git. La configuration Prisma échoue désormais explicitement si `DIRECT_URL` manque. Le runtime utilise seulement `DATABASE_URL` poolée ; le seed et les migrations utilisent la connexion directe. Les parcours authentifiés demeurent non validés de bout en bout faute de secret Better Auth et de configuration Resend.

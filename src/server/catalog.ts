@@ -4,25 +4,114 @@ import { z } from 'zod';
 import { getDb } from './db';
 import type { Publication } from '@/data/catalog';
 import type { Prisma } from '@/generated/prisma/client';
-const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120);
-export const searchSchema = z.object({ q: z.string().trim().max(100).optional(), type: z.enum(['livre', 'magazine', 'presse']).optional(), categorie: z.string().max(80).optional(), tri: z.enum(['titre', 'prix']).optional(), page: z.coerce.number().int().min(1).max(1000).default(1) });
-const include = { categories: { include: { category: true } }, publisher: true, authors: { include: { author: true } } } as const;
-function map(p: Prisma.PublicationGetPayload<{ include: typeof include }>): Publication {
+const slugSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(120);
+export const searchSchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  type: z.enum(['livre', 'magazine', 'presse']).optional(),
+  categorie: z.string().max(80).optional(),
+  tri: z.enum(['titre', 'prix']).optional(),
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+});
+const include = {
+  categories: { include: { category: true } },
+  publisher: true,
+  authors: { include: { author: true } },
+} as const;
+function map(
+  p: Prisma.PublicationGetPayload<{ include: typeof include }>,
+): Publication {
   const category = p.categories[0]?.category;
-  return { id: p.id, slug: p.slug, title: p.title, type: p.type === 'BOOK' ? 'livre' : p.type === 'MAGAZINE' ? 'magazine' : 'presse', category: category ? { id: category.slug, name: category.name } : { id: 'autre', name: 'Autre' }, description: p.description, image: p.coverImage, author: p.authors[0] ? { id: p.authors[0].authorId, name: p.authors[0].author.displayName } : p.attribution ? { id: p.id, name: p.attribution } : undefined, publisher: p.publisher ? { id: p.publisher.id, name: p.publisher.name } : undefined, priceMinor: p.priceMinor ?? undefined, currency: p.currency === 'DZD' ? 'DZD' : undefined, language: 'fr', publishedAt: p.publishedAt?.toISOString() };
+  return {
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    type:
+      p.type === 'BOOK'
+        ? 'livre'
+        : p.type === 'MAGAZINE'
+          ? 'magazine'
+          : 'presse',
+    category: category
+      ? { id: category.slug, name: category.name }
+      : { id: 'autre', name: 'Autre' },
+    description: p.description,
+    image: p.coverImage,
+    author: p.authors[0]
+      ? { id: p.authors[0].authorId, name: p.authors[0].author.displayName }
+      : p.attribution
+        ? { id: p.id, name: p.attribution }
+        : undefined,
+    publisher: p.publisher
+      ? { id: p.publisher.id, name: p.publisher.name }
+      : undefined,
+    priceMinor: p.priceMinor ?? undefined,
+    currency: p.currency === 'DZD' ? 'DZD' : undefined,
+    language: 'fr',
+    publishedAt: p.publishedAt?.toISOString(),
+  };
 }
-export async function listPublications(raw: unknown = {}, type?: 'presse' | 'comptoir') {
+export async function listPublications(
+  raw: unknown = {},
+  type?: 'presse' | 'comptoir',
+) {
   await connection();
   const s = searchSchema.safeParse(raw);
   if (!s.success) return { items: [] as Publication[], count: 0, page: 1 };
   const { q, categorie, tri, page } = s.data;
-  const where: Prisma.PublicationWhereInput = { status: 'PUBLISHED', type: type === 'presse' ? 'PRESS' : type === 'comptoir' ? { in: ['BOOK', 'MAGAZINE'] } : s.data.type ? ({ livre: 'BOOK', magazine: 'MAGAZINE', presse: 'PRESS' } as const)[s.data.type] : undefined, categories: categorie && categorie !== 'Tous' ? { some: { category: { name: categorie } } } : undefined, OR: q ? [{ title: { contains: q, mode: 'insensitive' } }, { description: { contains: q, mode: 'insensitive' } }, { attribution: { contains: q, mode: 'insensitive' } }] : undefined };
-  const [rows, count] = await Promise.all([getDb().publication.findMany({ where, include, orderBy: tri === 'prix' ? { priceMinor: 'asc' } : tri === 'titre' ? { title: 'asc' } : { createdAt: 'asc' }, take: 24, skip: (page - 1) * 24 }), getDb().publication.count({ where })]);
+  const where: Prisma.PublicationWhereInput = {
+    status: 'PUBLISHED',
+    type:
+      type === 'presse'
+        ? 'PRESS'
+        : type === 'comptoir'
+          ? { in: ['BOOK', 'MAGAZINE'] }
+          : s.data.type
+            ? (
+                {
+                  livre: 'BOOK',
+                  magazine: 'MAGAZINE',
+                  presse: 'PRESS',
+                } as const
+              )[s.data.type]
+            : undefined,
+    categories:
+      categorie && categorie !== 'Tous'
+        ? { some: { category: { name: categorie } } }
+        : undefined,
+    OR: q
+      ? [
+          { title: { contains: q, mode: 'insensitive' } },
+          { description: { contains: q, mode: 'insensitive' } },
+          { attribution: { contains: q, mode: 'insensitive' } },
+        ]
+      : undefined,
+  };
+  const [rows, count] = await Promise.all([
+    getDb().publication.findMany({
+      where,
+      include,
+      orderBy:
+        tri === 'prix'
+          ? { priceMinor: 'asc' }
+          : tri === 'titre'
+            ? { title: 'asc' }
+            : { createdAt: 'asc' },
+      take: 24,
+      skip: (page - 1) * 24,
+    }),
+    getDb().publication.count({ where }),
+  ]);
   return { items: rows.map(map), count, page };
 }
 export async function findPublishedPublication(slug: string) {
   await connection();
   if (!slugSchema.safeParse(slug).success) return null;
-  const row = await getDb().publication.findFirst({ where: { slug, status: 'PUBLISHED' }, include });
+  const row = await getDb().publication.findFirst({
+    where: { slug, status: 'PUBLISHED' },
+    include,
+  });
   return row ? map(row) : null;
 }

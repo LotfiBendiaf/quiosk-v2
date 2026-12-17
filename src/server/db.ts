@@ -6,7 +6,9 @@ const globalDb = globalThis as unknown as { prisma?: PrismaClient };
 export function getDb() {
   if (globalDb.prisma) return globalDb.prisma;
   const url = z.url().parse(process.env.DATABASE_URL);
-  const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString: url }) });
+  const prisma = new PrismaClient({
+    adapter: new PrismaNeon({ connectionString: url }),
+  });
   if (process.env.NODE_ENV !== 'production') globalDb.prisma = prisma;
   return prisma;
 }

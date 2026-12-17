@@ -1,4 +1,5 @@
 # Quiosk agent guidance
+
 - Treat `references/client-maquette/` as functional evidence, not production code or factual business data.
 - Keep public copy in French. Use the tokens in `src/app/globals.css`; avoid repeated brand hex literals.
 - Prefer Server Components. Add Client Components only for interactions that require browser state.
@@ -45,6 +46,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 <!-- END:nextjs-agent-feedback -->
 
 ## Phase 3
+
 - Ne jamais exécuter migration ou seed avant vérification explicite de la cible de développement Neon.
 - Le catalogue fictif est réservé au seed ; les requêtes publiques utilisent Prisma et `PUBLISHED`.
 - Les rôles et favoris sont vérifiés côté serveur à partir de la session, pas des paramètres navigateur.

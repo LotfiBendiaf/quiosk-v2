@@ -1,4 +1,87 @@
-@import "tailwindcss";
-:root{--literary-ink:#1a0e12;--deep-burgundy:#241318;--muted-wine:#4a2a30;--signature-copper:#b87333;--champagne-gold:#e8b98a;--paper-ivory:#f6ece2;--dusty-rose:#c8a99f;--success:#86b59a;--warning:#e2b66d;--error:#e28b8b;--information:#91a9c5;--background:var(--literary-ink);--foreground:var(--paper-ivory);--card:var(--deep-burgundy);--card-foreground:var(--paper-ivory);--popover:var(--deep-burgundy);--popover-foreground:var(--paper-ivory);--primary:var(--champagne-gold);--primary-foreground:var(--literary-ink);--secondary:var(--muted-wine);--secondary-foreground:var(--paper-ivory);--muted:var(--muted-wine);--muted-foreground:var(--dusty-rose);--accent:var(--signature-copper);--accent-foreground:var(--literary-ink);--destructive:var(--error);--border:var(--muted-wine);--input:var(--muted-wine);--ring:var(--champagne-gold);--radius:.8rem}
-@theme inline{--color-ink:var(--literary-ink);--color-burgundy:var(--deep-burgundy);--color-wine:var(--muted-wine);--color-copper:var(--signature-copper);--color-champagne:var(--champagne-gold);--color-ivory:var(--paper-ivory);--color-rose:var(--dusty-rose);--color-success:var(--success);--color-warning:var(--warning);--color-error:var(--error);--color-information:var(--information);--color-background:var(--background);--color-foreground:var(--foreground);--color-card:var(--card);--color-card-foreground:var(--card-foreground);--color-primary:var(--primary);--color-primary-foreground:var(--primary-foreground);--color-muted-foreground:var(--muted-foreground);--color-border:var(--border);--color-ring:var(--ring);--font-sans:var(--font-inter);--font-serif:var(--font-cormorant)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:var(--background);color:var(--foreground);font-family:var(--font-inter),sans-serif}::selection{background:var(--signature-copper);color:var(--literary-ink)}:focus-visible{outline:2px solid var(--ring);outline-offset:3px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@import 'tailwindcss';
+:root {
+  --literary-ink: #1a0e12;
+  --deep-burgundy: #241318;
+  --muted-wine: #4a2a30;
+  --signature-copper: #b87333;
+  --champagne-gold: #e8b98a;
+  --paper-ivory: #f6ece2;
+  --dusty-rose: #c8a99f;
+  --success: #86b59a;
+  --warning: #e2b66d;
+  --error: #e28b8b;
+  --information: #91a9c5;
+  --background: var(--literary-ink);
+  --foreground: var(--paper-ivory);
+  --card: var(--deep-burgundy);
+  --card-foreground: var(--paper-ivory);
+  --popover: var(--deep-burgundy);
+  --popover-foreground: var(--paper-ivory);
+  --primary: var(--champagne-gold);
+  --primary-foreground: var(--literary-ink);
+  --secondary: var(--muted-wine);
+  --secondary-foreground: var(--paper-ivory);
+  --muted: var(--muted-wine);
+  --muted-foreground: var(--dusty-rose);
+  --accent: var(--signature-copper);
+  --accent-foreground: var(--literary-ink);
+  --destructive: var(--error);
+  --border: var(--muted-wine);
+  --input: var(--muted-wine);
+  --ring: var(--champagne-gold);
+  --radius: 0.8rem;
+}
+@theme inline {
+  --color-ink: var(--literary-ink);
+  --color-burgundy: var(--deep-burgundy);
+  --color-wine: var(--muted-wine);
+  --color-copper: var(--signature-copper);
+  --color-champagne: var(--champagne-gold);
+  --color-ivory: var(--paper-ivory);
+  --color-rose: var(--dusty-rose);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-information: var(--information);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-cormorant);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), sans-serif;
+}
+::selection {
+  background: var(--signature-copper);
+  color: var(--literary-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
