@@ -1,3 +1,4 @@
+import { PublicationCover } from '@/components/shared/design';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
@@ -21,11 +22,12 @@ export default async function Page({
       <h1 className="font-serif text-4xl">
         {issue.publication.title} — {issue.editionLabel || issue.issueNumber}
       </h1>
-      <img
-        src={issue.coverImage || issue.publication.coverImage}
-        alt="Couverture du numéro"
-        className="max-h-96 object-contain"
-      />
+      <div className="max-w-64">
+        <PublicationCover
+          title={issue.publication.title}
+          image={issue.coverImage || issue.publication.coverImage}
+        />
+      </div>
       <p>{issue.description}</p>
     </article>
   );

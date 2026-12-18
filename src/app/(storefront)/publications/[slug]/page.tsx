@@ -65,42 +65,6 @@ export default async function Page({
         </Link>{' '}
         / {p.title}
       </nav>
-      {p.type !== 'livre' && (
-        <section className="mb-12 space-y-5">
-          <h2 className="font-serif text-3xl">Numéros publiés</h2>
-          {issues.length ? (
-            <div className="grid gap-5 sm:grid-cols-3">
-              {issues.map((issue, index) => (
-                <Link
-                  key={issue.id}
-                  href={`/publications/${p.slug}/editions/${issue.slug}`}
-                  className="rounded-lg border p-4 hover:border-champagne"
-                >
-                  <img
-                    src={issue.coverImage || p.image}
-                    alt=""
-                    className="mb-3 h-36 w-full object-contain"
-                  />
-                  <p className="text-xs text-rose">
-                    {index === 0 ? 'Dernier numéro' : 'Numéro précédent'} ·{' '}
-                    {issue.editionDate.toLocaleDateString('fr-DZ')}
-                  </p>
-                  <h3 className="font-serif text-xl">
-                    {issue.editionLabel || `Numéro ${issue.issueNumber}`}
-                  </h3>
-                  <p className="text-sm">
-                    {issue.accessClass === 'FREE'
-                      ? 'Gratuit'
-                      : `${(issue.priceMinor || 0) / 100} DZD · indicatif`}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="text-rose">Aucun numéro publié pour le moment.</p>
-          )}
-        </section>
-      )}
       <div className="grid gap-12 md:grid-cols-[minmax(0,380px)_1fr] lg:gap-20">
         <PublicationCover title={p.title} image={p.image} />
         <div>
@@ -165,6 +129,43 @@ export default async function Page({
           </div>
         </div>
       </div>
+      {p.type !== 'livre' && (
+        <section className="mb-12 space-y-5">
+          <h2 className="font-serif text-3xl">Numéros publiés</h2>
+          {issues.length ? (
+            <div className="grid gap-5 sm:grid-cols-3">
+              {issues.map((issue, index) => (
+                <Link
+                  key={issue.id}
+                  href={`/publications/${p.slug}/editions/${issue.slug}`}
+                  className="rounded-lg border p-4 hover:border-champagne"
+                >
+                  <div className="mb-3 w-28">
+                    <PublicationCover
+                      title={p.title}
+                      image={issue.coverImage || p.image}
+                    />
+                  </div>
+                  <p className="text-xs text-rose">
+                    {index === 0 ? 'Dernier numéro' : 'Numéro précédent'} ·{' '}
+                    {issue.editionDate.toLocaleDateString('fr-DZ')}
+                  </p>
+                  <h3 className="font-serif text-xl">
+                    {issue.editionLabel || `Numéro ${issue.issueNumber}`}
+                  </h3>
+                  <p className="text-sm">
+                    {issue.accessClass === 'FREE'
+                      ? 'Gratuit'
+                      : `${formatCurrency(issue.priceMinor!)} · indicatif`}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="text-rose">Aucun numéro publié pour le moment.</p>
+          )}
+        </section>
+      )}
       {related.length > 0 && (
         <section className="mt-24">
           <h2 className="mb-8 font-serif text-4xl">À découvrir aussi</h2>

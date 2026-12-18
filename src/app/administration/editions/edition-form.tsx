@@ -1,4 +1,5 @@
 'use client';
+import { PublicationCover } from '@/components/shared/design';
 import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { toast } from 'sonner';
@@ -159,11 +160,12 @@ export function EditionForm({
               />
             </Field>
             {cover && (
-              <img
-                src={cover}
-                alt="Aperçu de la couverture"
-                className="h-32 w-24 object-cover"
-              />
+              <div className="w-24">
+                <PublicationCover
+                  title="Aperçu de la couverture"
+                  image={cover}
+                />
+              </div>
             )}
           </FieldGroup>
           <FieldGroup>

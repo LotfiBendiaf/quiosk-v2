@@ -50,7 +50,10 @@ UI architecture audit: `docs/UI_AUDIT.md`; component policy: `docs/COMPONENT_GUI
 | Synchronisation catalogue | Invalidation des parcours publics et administratifs | Contrôle de code ; essai navigateur à faire             |
 | Tests métier              | Politique de transition                             | Tests unitaires réussis ; scénarios E2E à faire         |
 
-- Phase 4.3 : Category/Publisher → écrans d'administration, actions Zod transactionnelles, audit, contraintes restrictives ; publication → conversion DZD exacte et validation des références de couverture. Vérification Neon authentifiée en attente de confirmation de l'endpoint.
+- Phase 4.3 : Category/Publisher → écrans d'administration, actions Zod transactionnelles, audit, contraintes restrictives ; publication → conversion DZD exacte et validation des références de couverture. Endpoint Neon de développement vérifié.
 
 | Phase 4.4 — schéma des éditions | `prisma/migrations/20261218120000_issue_editorial_pricing` | Cible Neon development vérifiée ; zéro édition préexistante ; migration appliquée sans reset ni seed |
 | Phase 4.4 — sécurité éditoriale | `src/app/administration/editions/actions.ts`, route publique d'édition | Contrôle de rôle, audit transactionnel, double statut publié et prix par numéro |
+
+| Phase 4.4 — correction prix | `prisma/migrations/20261218140000_issue_price_nonnull` | CHECK non-null explicite appliqué sur Neon development sans reset ni seed |
+| Phase 4.4 — Kiosque | `src/app/(storefront)/kiosque/page.tsx` | Catégories DB, filtre URL, dernier numéro par titre en requête bornée, dates futures exclues |

@@ -6,6 +6,7 @@ import { requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { canTransition } from '@/server/editorial-policy';
 import { editionSchema } from '@/server/edition-input';
+import { isEditionPublicationReady } from '@/server/edition-policy';
 import { priceToMinor } from '@/server/publication-input';
 export type EditionResult = {
   ok: boolean;
@@ -76,6 +77,11 @@ export async function saveEdition(
             ok: false,
             message: 'Modification concurrente : rechargez la page.',
           };
+        if (old?.status === 'PUBLISHED' && old.publicationId !== parent.id)
+          return {
+            ok: false,
+            message: 'Un numéro publié ne peut changer de publication parente.',
+          };
         if (old?.status === 'PUBLISHED' && parent.status !== 'PUBLISHED')
           return {
             ok: false,
@@ -110,6 +116,15 @@ export async function saveEdition(
             v.accessClass === 'PAID' ? priceToMinor(v.priceDzd) : null,
           currency: v.accessClass === 'PAID' ? 'DZD' : null,
         };
+        if (
+          old?.status === 'PUBLISHED' &&
+          !isEditionPublicationReady(data, parent)
+        )
+          return {
+            ok: false,
+            message:
+              'Un numéro publié doit conserver ses métadonnées, sa couverture et son prix valide.',
+          };
         let id: string;
         if (old) {
           const updated = await tx.publicationIssue.updateMany({
@@ -189,12 +204,7 @@ export async function updateEditionStatus(
           return { ok: false, message: 'Transition éditoriale interdite.' };
         if (
           status === 'PUBLISHED' &&
-          (!old.description?.trim() ||
-            !(old.coverImage || old.publication.coverImage) ||
-            !old.editionLabel?.trim() ||
-            old.publication.status !== 'PUBLISHED' ||
-            (old.accessClass === 'PAID' &&
-              (!old.priceMinor || old.currency !== 'DZD')))
+          !isEditionPublicationReady(old, old.publication)
         )
           return {
             ok: false,

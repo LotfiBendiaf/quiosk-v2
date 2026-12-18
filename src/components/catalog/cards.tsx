@@ -31,7 +31,9 @@ export function PublicationCard({ publication }: { publication: Publication }) {
         <span className="text-sm text-champagne">
           {publication.priceMinor
             ? `${formatCurrency(publication.priceMinor)} · indicatif`
-            : 'Accès offert envisagé'}
+            : publication.type === 'livre'
+              ? 'Accès offert envisagé'
+              : 'Prix selon le numéro'}
         </span>
         <Link
           href={`/publications/${publication.slug}`}

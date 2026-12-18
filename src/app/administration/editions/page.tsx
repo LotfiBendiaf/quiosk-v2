@@ -1,3 +1,4 @@
+import { PublicationCover } from '@/components/shared/design';
 import Form from 'next/form';
 import Link from 'next/link';
 import { z } from 'zod';
@@ -200,11 +201,12 @@ export default async function Page({
             {rows.map((i) => (
               <TableRow key={i.id}>
                 <TableCell>
-                  <img
-                    src={i.coverImage || i.publication.coverImage}
-                    alt=""
-                    className="h-12 w-9 object-cover"
-                  />
+                  <div className="w-9">
+                    <PublicationCover
+                      title={i.publication.title}
+                      image={i.coverImage || i.publication.coverImage}
+                    />
+                  </div>
                 </TableCell>
                 <TableCell>{i.publication.title}</TableCell>
                 <TableCell>{i.issueNumber}</TableCell>

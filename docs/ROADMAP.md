@@ -26,3 +26,7 @@ Migration d’audit appliquée sur la branche Neon de développement vérifiée.
 - Phase 4.3 : gestion des catégories et maisons d’édition ; validation d'intégration authentifiée sur Neon à compléter avant clôture.
 
 - Phase 4.4 : modèle et migration des éditions, administration et visibilité publique des numéros ; validation navigateur authentifiée et transactions commerciales à suivre, sans commencer 4.5.
+
+### Phase 4.4 — revue finale
+
+Le Kiosque filtre ses titres de presse sur les catégories en base et sélectionne un numéro récent par titre, avec pagination ; les numéros datés dans le futur ne sont pas encore visibles. La contrainte de prix des numéros payants a été renforcée dans une migration corrective non destructive. Les droits d'achat, d'abonnement et de lecture numérique restent hors périmètre.

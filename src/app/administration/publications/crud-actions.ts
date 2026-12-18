@@ -134,11 +134,35 @@ async function savePublicationInner(
             message: 'Ce slug est déjà utilisé.',
             errors: { slug: ['Ce slug est déjà utilisé.'] },
           };
+        if (
+          old &&
+          v.type !== old.type &&
+          (await tx.publicationIssue.count({
+            where: { publicationId: old.id },
+          })) > 0 &&
+          (v.type === 'BOOK' ||
+            (v.type === 'PRESS' &&
+              (await tx.publicationIssue.count({
+                where: { publicationId: old.id, accessClass: 'PAID' },
+              })) > 0))
+        )
+          return {
+            ok: false,
+            message: 'Type incompatible avec les numéros existants.',
+          };
         if (old?.status === 'PUBLISHED') {
           const approved = await tx.authorProfile.count({
             where: { id: { in: authors }, approvalStatus: 'APPROVED' },
           });
           if (
+            (!v.coverImage &&
+              (await tx.publicationIssue.count({
+                where: {
+                  publicationId: old.id,
+                  status: 'PUBLISHED',
+                  coverImage: null,
+                },
+              })) > 0) ||
             !v.description ||
             !v.coverImage ||
             !categories.length ||

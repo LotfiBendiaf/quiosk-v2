@@ -8,7 +8,7 @@ Prisma 7.10.1, adaptateur Neon 7.10.1 et PostgreSQL. Le client généré est dan
 4. Vérifier explicitement la cible de `DIRECT_URL`, puis `pnpm db:migrate`.
 5. Pour charger les titres fictifs uniquement en développement : `ALLOW_DEMO_SEED=true pnpm db:seed`.
 
-Ne jamais utiliser le seed sur une base de production. Les prix sont stockés en unités mineures et rattachés au titre ; un numéro de magazine/presse hérite du prix du titre dans cette phase. Ce choix devra être réexaminé avant la vente d’éditions individuelles. Les livres n’ont pas besoin de numéro. La classification d’accès est distincte du prix et ne constitue pas un droit de lecture.
+Ne jamais utiliser le seed sur une base de production. Les prix sont stockés en unités mineures : les livres autonomes portent leur prix sur le titre, les éditions récurrentes portent leur propre prix. Les livres n’ont pas besoin de numéro. La classification d’accès est distincte du prix et ne constitue pas un droit de lecture.
 
 Les futurs modèles (commandes, paiements, abonnements, droits, progression et revenus auteurs) sont volontairement exclus. Les profils d’auteurs sont liés à un compte approuvé ; les attributions fictives du seed ne créent pas de compte ni de droit d’auteur.
 
@@ -16,7 +16,7 @@ Les futurs modèles (commandes, paiements, abonnements, droits, progression et r
 
 Projet Neon `quiosk` (`floral-smoke-56078121`), branche non protégée `development` (`br-patient-sea-bdacxdje`), base `neondb` : cible des deux URL vérifiée sans révéler les identifiants. `DATABASE_URL` est poolée ; `DIRECT_URL` est directe. Connexion MCP réussie. Deux migrations appliquées, statut à jour, 13 tables publiques. Le seed de démonstration a réussi deux fois : 12 publications publiées et 11 catégories après la seconde exécution. `pnpm db` a été tenté deux fois mais aucun script `db` n’existe ; `pnpm db:seed` et `prisma migrate deploy` ont été utilisés. Le prix par numéro reste une exigence de modèle avant toute vente individuelle de numéros.
 
-## Journal éditorial (migration en attente)
+## Journal éditorial (migration appliquée)
 
 `AuditLog` relie l'identité administrateur aux actions éditoriales avec date et métadonnées non sensibles. La migration `20261217120000_editorial_audit` n'a pas été appliquée : la cible Neon de développement doit être vérifiée explicitement avant exécution.
 
@@ -27,3 +27,7 @@ Projet Neon `quiosk` (`floral-smoke-56078121`), branche non protégée `developm
 La migration `20261218120000_issue_editorial_pricing` a été appliquée sur la branche Neon `development` (`br-patient-sea-bdacxdje`) après comparaison des hôtes poolé/direct avec le compute de la branche et constat de **zéro** ligne `PublicationIssue`. Elle conserve les publications. Une garde explicite bloque la migration si des numéros historiques inattendus sont présents : ils exigeraient une revue manuelle des slugs, classifications, statuts et prix ; aucun prix n'est inventé et aucun numéro n'est publié automatiquement. Les clés étrangères `Restrict`, l'unicité du numéro et du slug par parent, les contrôles de prix et l'interdiction des numéros sur les livres ou payants sur la presse sont conservés au niveau base.
 
 La migration complémentaire `20261218130000_issue_parent_type_guard` empêche aussi qu'un parent ayant des numéros devienne un livre, ou qu'un parent avec numéro payant devienne un titre de presse. Elle a été appliquée sur la même cible de développement vérifiée.
+
+## Correction Phase 4.4
+
+La migration additive `20261218140000_issue_price_nonnull` a été appliquée sur la cible Neon `development` vérifiée, sans reset ni seed. Le CHECK impose désormais explicitement `priceMinor IS NOT NULL` et `currency IS NOT NULL` pour les numéros payants ; les numéros gratuits conservent les deux valeurs à `NULL`. Les éditions de presse payantes et les éditions rattachées à un livre restent interdites par les gardes parentales.
