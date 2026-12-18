@@ -41,7 +41,7 @@ export async function updatePublicationStatus(
           publication.authors.every(
             ({ author }) => author.approvalStatus === 'APPROVED',
           ) &&
-          (publication.accessClass === 'FREE'
+          (publication.type !== 'BOOK' || publication.accessClass === 'FREE'
             ? publication.priceMinor === null || publication.priceMinor === 0
             : publication.priceMinor !== null &&
               publication.priceMinor > 0 &&

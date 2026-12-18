@@ -1,7 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, LayoutDashboard, Tags, Building2 } from 'lucide-react';
+import {
+  BookOpen,
+  LayoutDashboard,
+  Tags,
+  Building2,
+  Newspaper,
+} from 'lucide-react';
 import {
   SidebarMenu,
   SidebarMenuItem,
@@ -18,6 +24,11 @@ const links = [
     href: '/administration/publications',
     label: 'Publications',
     icon: BookOpen,
+  },
+  {
+    href: '/administration/editions',
+    label: 'Numéros et éditions',
+    icon: Newspaper,
   },
   { href: '/administration/categories', label: 'Catégories', icon: Tags },
   {

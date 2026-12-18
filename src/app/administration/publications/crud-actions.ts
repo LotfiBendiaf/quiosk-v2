@@ -160,10 +160,13 @@ async function savePublicationInner(
           language: v.language,
           attribution: v.attribution || null,
           coverImage: v.coverImage,
-          accessClass: v.accessClass,
+          accessClass: v.type === 'BOOK' ? v.accessClass : 'FREE',
           priceMinor:
-            v.accessClass === 'PAID' ? priceToMinor(v.priceDzd) : null,
-          currency: v.accessClass === 'PAID' ? v.currency : null,
+            v.type === 'BOOK' && v.accessClass === 'PAID'
+              ? priceToMinor(v.priceDzd)
+              : null,
+          currency:
+            v.type === 'BOOK' && v.accessClass === 'PAID' ? v.currency : null,
           publisherId: v.publisherId || null,
         };
         let id: string;

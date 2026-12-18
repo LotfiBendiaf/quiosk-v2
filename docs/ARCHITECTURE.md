@@ -11,3 +11,7 @@ Préparation des intégrations, sans installation prématurée : Neon PostgreSQL
 ## UI standardization
 
 Server-rendered catalogue routes use Next.js Form for GET navigation and route-level loading boundaries. Better Auth request forms remain isolated client components. Radix-based shadcn primitives are local source; Sonner is mounted once in the server root layout through a small client component.
+
+## Visibilité des éditions
+
+Une URL publique de numéro n'est résolue que si le numéro **et** son titre parent sont `PUBLISHED`. La page `/publications/[slug]/editions/[editionSlug]` ne donne accès à aucun fichier protégé. Les aperçus restent sous l'administration. Le Kiosque du Jour affiche les derniers numéros de presse éligibles ; les titres sans numéro publié ont un état vide. L'achat, l'abonnement et la lecture numérique restent hors périmètre.

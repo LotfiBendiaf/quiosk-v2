@@ -33,6 +33,18 @@ export default async function Page({
 }) {
   const p = await findPublishedPublication((await params).slug);
   if (!p) notFound();
+  const issues =
+    p.type === 'livre'
+      ? []
+      : await getDb().publicationIssue.findMany({
+          where: {
+            publicationId: p.id,
+            status: 'PUBLISHED',
+            publication: { status: 'PUBLISHED' },
+          },
+          orderBy: { editionDate: 'desc' },
+          take: 12,
+        });
   const related = (await listPublications({ type: p.type })).items
     .filter((other) => other.id !== p.id)
     .slice(0, 3);
@@ -53,6 +65,42 @@ export default async function Page({
         </Link>{' '}
         / {p.title}
       </nav>
+      {p.type !== 'livre' && (
+        <section className="mb-12 space-y-5">
+          <h2 className="font-serif text-3xl">Numéros publiés</h2>
+          {issues.length ? (
+            <div className="grid gap-5 sm:grid-cols-3">
+              {issues.map((issue, index) => (
+                <Link
+                  key={issue.id}
+                  href={`/publications/${p.slug}/editions/${issue.slug}`}
+                  className="rounded-lg border p-4 hover:border-champagne"
+                >
+                  <img
+                    src={issue.coverImage || p.image}
+                    alt=""
+                    className="mb-3 h-36 w-full object-contain"
+                  />
+                  <p className="text-xs text-rose">
+                    {index === 0 ? 'Dernier numéro' : 'Numéro précédent'} ·{' '}
+                    {issue.editionDate.toLocaleDateString('fr-DZ')}
+                  </p>
+                  <h3 className="font-serif text-xl">
+                    {issue.editionLabel || `Numéro ${issue.issueNumber}`}
+                  </h3>
+                  <p className="text-sm">
+                    {issue.accessClass === 'FREE'
+                      ? 'Gratuit'
+                      : `${(issue.priceMinor || 0) / 100} DZD · indicatif`}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="text-rose">Aucun numéro publié pour le moment.</p>
+          )}
+        </section>
+      )}
       <div className="grid gap-12 md:grid-cols-[minmax(0,380px)_1fr] lg:gap-20">
         <PublicationCover title={p.title} image={p.image} />
         <div>
@@ -80,9 +128,11 @@ export default async function Page({
             <div>
               <dt className="text-rose">Prix</dt>
               <dd>
-                {p.priceMinor
-                  ? `${formatCurrency(p.priceMinor)} · indicatif`
-                  : 'Accès gratuit envisagé'}
+                {p.type !== 'livre'
+                  ? 'Prix défini pour chaque numéro'
+                  : p.priceMinor
+                    ? `${formatCurrency(p.priceMinor)} · indicatif`
+                    : 'Accès gratuit envisagé'}
               </dd>
             </div>
           </dl>

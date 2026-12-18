@@ -271,6 +271,10 @@ test('administration lifecycle and access control', async ({
       await db.publisher.findUnique({ where: { id: publisher.id } }),
     ).toBeNull();
   } finally {
+    await db.user.updateMany({
+      where: { email: adminEmail, role: 'ADMIN' },
+      data: { role: 'READER' },
+    });
     await db.$disconnect();
   }
 });

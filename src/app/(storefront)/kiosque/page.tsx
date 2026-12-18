@@ -5,8 +5,7 @@ import {
   Eyebrow,
   EmptyState,
 } from '@/components/shared/design';
-import { PressCard } from '@/components/catalog/cards';
-import { listPublications } from '@/server/catalog';
+import { getDb } from '@/server/db';
 export const metadata = {
   title: 'Le Kiosque du Jour',
   description: 'Découvrez les éditions de presse présentées par Quiosk.',
@@ -27,9 +26,18 @@ export default async function Page({
 }) {
   const { categorie } = await searchParams;
   const selected = categories.includes(categorie ?? '') ? categorie : 'Tous';
-  const { items: press } = await listPublications(
-    { categorie: selected },
-    'presse',
+
+  const latestIssues = await getDb().publicationIssue.findMany({
+    where: {
+      status: 'PUBLISHED',
+      publication: { status: 'PUBLISHED', type: 'PRESS' },
+    },
+    include: { publication: true },
+    orderBy: { editionDate: 'desc' },
+  });
+  const latestByTitle = latestIssues.filter(
+    (issue, index, all) =>
+      all.findIndex((x) => x.publicationId === issue.publicationId) === index,
   );
   return (
     <Container className="py-16 sm:py-24">
@@ -60,10 +68,25 @@ export default async function Page({
           </Link>
         ))}
       </nav>
-      {press.length ? (
+      {latestByTitle.length ? (
         <div className="grid gap-x-12 lg:grid-cols-2">
-          {press.map((p) => (
-            <PressCard key={p.id} publication={p} />
+          {latestByTitle.map((issue) => (
+            <Link
+              key={issue.id}
+              href={`/publications/${issue.publication.slug}/editions/${issue.slug}`}
+              className="rounded-lg border p-5"
+            >
+              <img
+                src={issue.coverImage || issue.publication.coverImage}
+                alt=""
+                className="mb-4 h-48 w-full object-contain"
+              />
+              <h2 className="font-serif text-2xl">
+                {issue.publication.title} ·{' '}
+                {issue.editionLabel || issue.issueNumber}
+              </h2>
+              <p>{issue.editionDate.toLocaleDateString('fr-DZ')} · Gratuit</p>
+            </Link>
           ))}
         </div>
       ) : (

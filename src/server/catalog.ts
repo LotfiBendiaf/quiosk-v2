@@ -47,8 +47,8 @@ function map(
     publisher: p.publisher
       ? { id: p.publisher.id, name: p.publisher.name }
       : undefined,
-    priceMinor: p.priceMinor ?? undefined,
-    currency: p.currency === 'DZD' ? 'DZD' : undefined,
+    priceMinor: p.type === 'BOOK' ? (p.priceMinor ?? undefined) : undefined,
+    currency: p.type === 'BOOK' && p.currency === 'DZD' ? 'DZD' : undefined,
     language: 'fr',
     publishedAt: p.publishedAt?.toISOString(),
   };

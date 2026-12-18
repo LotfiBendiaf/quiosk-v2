@@ -1,0 +1,66 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { getDb } from '@/server/db';
+import {
+  Container,
+  EditorialHeading,
+  Eyebrow,
+  PublicationCover,
+} from '@/components/shared/design';
+export const instant = false;
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string; editionSlug: string }>;
+}) {
+  await connection();
+  const { slug, editionSlug } = await params;
+  if (!slugPattern.test(slug) || !slugPattern.test(editionSlug)) notFound();
+  const issue = await getDb().publicationIssue.findFirst({
+    where: {
+      slug: editionSlug,
+      status: 'PUBLISHED',
+      publication: {
+        slug,
+        status: 'PUBLISHED',
+        type: { in: ['MAGAZINE', 'PRESS'] },
+      },
+    },
+    include: { publication: true },
+  });
+  if (!issue) notFound();
+  return (
+    <Container className="py-16">
+      <nav className="mb-8 text-sm">
+        <Link href={`/publications/${slug}`}>{issue.publication.title}</Link> /{' '}
+        {issue.editionLabel || issue.issueNumber}
+      </nav>
+      <div className="grid gap-10 md:grid-cols-[320px_1fr]">
+        <PublicationCover
+          title={issue.editionLabel || issue.issueNumber}
+          image={issue.coverImage || issue.publication.coverImage}
+        />
+        <div>
+          <Eyebrow>
+            Numéro {issue.issueNumber} ·{' '}
+            {issue.editionDate.toLocaleDateString('fr-DZ')}
+          </Eyebrow>
+          <EditorialHeading className="mt-4">
+            {issue.editionLabel || issue.publication.title}
+          </EditorialHeading>
+          <p className="mt-6">{issue.description}</p>
+          <p className="mt-8">
+            {issue.accessClass === 'FREE'
+              ? 'Accès gratuit'
+              : `${(issue.priceMinor || 0) / 100} DZD · prix indicatif, achat indisponible`}
+          </p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            La lecture numérique et l’achat ne sont pas encore disponibles.
+          </p>
+        </div>
+      </div>
+    </Container>
+  );
+}

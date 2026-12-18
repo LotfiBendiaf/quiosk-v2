@@ -19,3 +19,11 @@ Projet Neon `quiosk` (`floral-smoke-56078121`), branche non protégée `developm
 ## Journal éditorial (migration en attente)
 
 `AuditLog` relie l'identité administrateur aux actions éditoriales avec date et métadonnées non sensibles. La migration `20261217120000_editorial_audit` n'a pas été appliquée : la cible Neon de développement doit être vérifiée explicitement avant exécution.
+
+## Phase 4.4 — numéros et éditions
+
+`Publication` porte l'identité et les métadonnées du titre. Un `BOOK` autonome conserve son prix dans `Publication.priceMinor`. Les titres `MAGAZINE` et `PRESS` sont récurrents : chaque `PublicationIssue` porte son statut, sa classification d'accès et son prix en unités mineures DZD. Le prix du parent ne fait pas autorité pour leurs numéros. Les droits commerciaux futurs (achat, abonnement, accès au contenu) ne sont pas modélisés ici.
+
+La migration `20261218120000_issue_editorial_pricing` a été appliquée sur la branche Neon `development` (`br-patient-sea-bdacxdje`) après comparaison des hôtes poolé/direct avec le compute de la branche et constat de **zéro** ligne `PublicationIssue`. Elle conserve les publications. Une garde explicite bloque la migration si des numéros historiques inattendus sont présents : ils exigeraient une revue manuelle des slugs, classifications, statuts et prix ; aucun prix n'est inventé et aucun numéro n'est publié automatiquement. Les clés étrangères `Restrict`, l'unicité du numéro et du slug par parent, les contrôles de prix et l'interdiction des numéros sur les livres ou payants sur la presse sont conservés au niveau base.
+
+La migration complémentaire `20261218130000_issue_parent_type_guard` empêche aussi qu'un parent ayant des numéros devienne un livre, ou qu'un parent avec numéro payant devienne un titre de presse. Elle a été appliquée sur la même cible de développement vérifiée.
