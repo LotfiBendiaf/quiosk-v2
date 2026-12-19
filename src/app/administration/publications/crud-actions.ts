@@ -152,7 +152,11 @@ async function savePublicationInner(
           };
         if (old?.status === 'PUBLISHED') {
           const approved = await tx.authorProfile.count({
-            where: { id: { in: authors }, approvalStatus: 'APPROVED' },
+            where: {
+              id: { in: authors },
+              approvalStatus: 'APPROVED',
+              user: { accountStatus: 'ACTIVE' },
+            },
           });
           if (
             (!v.coverImage &&

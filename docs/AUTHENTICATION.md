@@ -23,3 +23,7 @@ Le rôle `READER` est la valeur par défaut en base. Seul un administrateur auto
 ## Vérification du 16 décembre 2026
 
 `BETTER_AUTH_SECRET`, `RESEND_API_KEY` et `EMAIL_FROM` sont absents de l’environnement local. Inscription complète, connexion, déconnexion, persistance de session, courriel de vérification et réinitialisation ne peuvent donc pas être testés de bout en bout. L’envoi Resend est bloqué explicitement ; aucun courriel n’est simulé. Le rôle `READER` est la valeur par défaut du schéma Prisma ; le plugin admin Better Auth n’est pas activé et aucun champ de rôle public n’est déclaré. Les contrôles des routes privées, favoris et propriété ont été inspectés dans le code, sans test de session réel.
+
+## Phase 4.5
+
+L'inscription Better Auth crée toujours `READER`, même si le client injecte un champ `role`. Les rôles applicatifs et l'état auteur restent dans Prisma. L'accès aux fonctions protégées relit le compte depuis la base à chaque requête ; un compte suspendu perd cet accès même avec un ancien cookie. La suspension et la décision auteur révoquent les sessions. La restauration ne rétablit aucun rôle privilégié ; une nouvelle connexion est nécessaire.

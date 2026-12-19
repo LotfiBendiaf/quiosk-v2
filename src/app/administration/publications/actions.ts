@@ -23,7 +23,16 @@ export async function updatePublicationStatus(
     const result = await getDb().$transaction(async (tx) => {
       const publication = await tx.publication.findUnique({
         where: { id },
-        include: { authors: { include: { author: true } }, categories: true },
+        include: {
+          authors: {
+            include: {
+              author: {
+                include: { user: { select: { accountStatus: true } } },
+              },
+            },
+          },
+          categories: true,
+        },
       });
       if (!publication)
         return { ok: false, message: 'Publication introuvable.' };
@@ -39,7 +48,9 @@ export async function updatePublicationStatus(
           publication.categories.length > 0 &&
           (publication.authors.length > 0 || publication.attribution?.trim()) &&
           publication.authors.every(
-            ({ author }) => author.approvalStatus === 'APPROVED',
+            ({ author }) =>
+              author.approvalStatus === 'APPROVED' &&
+              author.user.accountStatus === 'ACTIVE',
           ) &&
           (publication.type !== 'BOOK' || publication.accessClass === 'FREE'
             ? publication.priceMinor === null || publication.priceMinor === 0

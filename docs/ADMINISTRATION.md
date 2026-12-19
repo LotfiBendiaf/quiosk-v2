@@ -63,3 +63,24 @@ La politique `isEditionPublicationReady` s'applique à la publication et à chaq
 Les sélecteurs natifs des formulaires d'édition restent intentionnellement utilisés : ils participent directement aux formulaires HTML/Server Actions, conservent la navigation clavier et évitent un état client supplémentaire. Les champs de sélection recherchable des référentiels utilisent déjà les primitives shadcn. Le prix d'un magazine public provient exclusivement de son dernier numéro publié et éligible ; le prix historique du titre parent ne sert pas au tri.
 
 Validation finale du 19 décembre 2026 sous Node 24.24.0 : `pnpm lint` réussi sans avertissement ; `pnpm typecheck`, `pnpm format`, trois passages de `pnpm test` (6/6 chacun) et `pnpm build` réussis. Le scénario Playwright des éditions a réussi séparément sur Neon development, sans reset ni seed.
+
+## Phase 4.5 — comptes et auteurs
+
+`/administration/utilisateurs` et `/administration/auteurs` proposent des recherches et filtres serveur avec pagination de 20 éléments. Les détails montrent les états, relations et audits pertinents. Chaque page et chaque action revérifie le rôle administrateur. Les actions exigent une confirmation ; suspension, restauration et refus exigent un motif. Les mots de passe, jetons et identifiants OAuth ne sont jamais sélectionnés.
+
+| Entité      | Transition autorisée | Effet                                                                                                                                                                                              |
+| ----------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compte      | ACTIVE → SUSPENDED   | Révocation des sessions, rôle réduit à READER. Le dernier administrateur actif et l'acteur lui-même sont protégés. Un auteur avec publication publiée nécessite une décision éditoriale distincte. |
+| Compte      | SUSPENDED → ACTIVE   | Réactivation comme READER ; aucun privilège n'est restauré automatiquement.                                                                                                                        |
+| Candidature | absence → PENDING    | Lecteur actif et vérifié uniquement.                                                                                                                                                               |
+| Candidature | PENDING → APPROVED   | Rôle AUTHOR attribué dans la même transaction ; sessions révoquées.                                                                                                                                |
+| Candidature | PENDING → REJECTED   | Le rôle READER est conservé, avec motif.                                                                                                                                                           |
+| Candidature | REJECTED → PENDING   | Nouvelle soumission par le même lecteur vérifié, sans création d'un second profil.                                                                                                                 |
+
+Aucune promotion ADMIN n'est ouverte par l'interface. Elle reste réservée au bootstrap explicite. Un retrait d'approbation d'un auteur ayant des publications requiert une procédure éditoriale distincte : les liens d'attribution ne sont jamais supprimés automatiquement. La transaction `Serializable` et un verrou consultatif PostgreSQL commun sérialisent les changements sensibles. Chaque changement écrit son audit dans la même transaction.
+
+Les filtres de liste utilisent des `<select>` natifs pour conserver une soumission GET sans état client ni dépendance JavaScript ; les confirmations utilisent la primitive shadcn `AlertDialog`. Cette exception est limitée aux filtres URL.
+
+### Vérification finale 4.5 (19 décembre 2026, Node 24.24.0)
+
+Séquence demandée : `pnpm lint` réussi sans erreur ni avertissement ; `pnpm typecheck` réussi ; `pnpm format` réussi ; `pnpm test` trois passages, 6/6 à chaque passage ; `pnpm build` réussi. `AUTH_DEV_MAILBOX=1 ADMIN_TEST_DEVELOPMENT=1 pnpm test:admin` : 3/3 scénarios Playwright réussis sur Neon `development`, dont le scénario 4.5 et les régressions 4.3/4.4. `prisma migrate deploy` a appliqué uniquement `20261219120000_author_user_management`, puis `prisma migrate status` a confirmé le schéma à jour. Les profils auteurs et les liens de publication préexistants étaient au nombre de zéro avant migration ; leur conservation a donc été vérifiée par les comptes, mais non par un exemple de publication liée. Le cas d'unique dernier administrateur et la concurrence entre deux suspensions n'ont pas été exécutés sur cette base partagée contenant plusieurs administrateurs ; ils restent à valider en environnement isolé.

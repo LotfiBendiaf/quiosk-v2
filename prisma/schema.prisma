@@ -12,6 +12,10 @@ enum Role {
   AUTHOR
   ADMIN
 }
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
 enum ApprovalStatus {
   PENDING
   APPROVED
@@ -42,11 +46,15 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   role Role @default(READER)
+  accountStatus AccountStatus @default(ACTIVE)
+  suspendedAt DateTime?
+  suspensionReason String? @db.Text
   sessions Session[]
   accounts Account[]
   authorProfile AuthorProfile?
   favorites Favorite[]
   auditLogs AuditLog[]
+  @@index([role, accountStatus])
 }
 model Session {
   id String @id @default(cuid())
@@ -95,9 +103,13 @@ model AuthorProfile {
   biography String? @db.Text
   image String?
   approvalStatus ApprovalStatus @default(PENDING)
+  reviewedAt DateTime?
+  reviewedById String?
+  rejectionReason String? @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   publications PublicationAuthor[]
+  @@index([approvalStatus, createdAt])
 }
 model Publisher {
   id String @id @default(cuid())

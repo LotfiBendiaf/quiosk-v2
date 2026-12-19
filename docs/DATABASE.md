@@ -35,3 +35,7 @@ La migration additive `20261218140000_issue_price_nonnull` a été appliquée su
 ### Éligibilité publique des numéros
 
 Un numéro n'est public que si son statut et celui de son parent sont `PUBLISHED` et si sa date d'édition n'est pas future selon le jour civil `Africa/Algiers`. La date est stockée à midi UTC comme date représentative ; la comparaison publique se fait avec midi UTC du jour local, afin qu'une édition du jour soit visible dès minuit à Alger. Les contraintes SQL imposent le couple prix/devise nul pour `FREE` et un prix strictement positif en DZD pour `PAID`.
+
+## Migration 4.5
+
+`20261219120000_author_user_management` ajoute `AccountStatus` (`ACTIVE` par défaut), la date et le motif de suspension, ainsi que la date, l'identité du réviseur et le motif de refus des candidatures. Aucune table ou relation n'est supprimée. La cible a été vérifiée : projet `quiosk` (`floral-smoke-56078121`), branche `development` (`br-patient-sea-bdacxdje`), base `neondb` ; les URL poolée et directe pointent vers le même compute. Avant migration : 54 utilisateurs, 0 profils auteurs, 0 liens publication-auteur. Après `prisma migrate deploy` : 54 utilisateurs, 54 actifs, 0 profils et 0 liens. Aucune réinitialisation ni seed.

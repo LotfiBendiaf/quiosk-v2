@@ -15,3 +15,7 @@ Server-rendered catalogue routes use Next.js Form for GET navigation and route-l
 ## Visibilité des éditions
 
 Une URL publique de numéro n'est résolue que si le numéro **et** son titre parent sont `PUBLISHED`. La page `/publications/[slug]/editions/[editionSlug]` ne donne accès à aucun fichier protégé. Les aperçus restent sous l'administration. Le Kiosque du Jour affiche les derniers numéros de presse éligibles ; les titres sans numéro publié ont un état vide. L'achat, l'abonnement et la lecture numérique restent hors périmètre.
+
+## Phase 4.5
+
+Better Auth conserve l'authentification et les sessions ; Prisma conserve les rôles, suspensions et candidatures auteurs. Les pages d'administration sont des Server Components, les formulaires de confirmation utilisent `useActionState` et AlertDialog. Les filtres GET utilisent `next/form`. Les transactions de gestion assurent la cohérence rôle/profil et l'audit, tandis que les helpers d'autorisation relisent l'état actif à chaque accès protégé.

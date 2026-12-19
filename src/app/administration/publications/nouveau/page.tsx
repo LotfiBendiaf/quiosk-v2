@@ -7,6 +7,7 @@ export default async function Page() {
   const db = getDb();
   const [authors, categories, publishers] = await Promise.all([
     db.authorProfile.findMany({
+      where: { approvalStatus: 'APPROVED', user: { accountStatus: 'ACTIVE' } },
       select: { id: true, displayName: true },
       orderBy: { displayName: 'asc' },
     }),

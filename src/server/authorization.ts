@@ -12,7 +12,9 @@ export async function getSession() {
 export async function getCurrentUser() {
   const session = await getSession();
   return session
-    ? getDb().user.findUnique({ where: { id: session.user.id } })
+    ? getDb().user.findFirst({
+        where: { id: session.user.id, accountStatus: 'ACTIVE' },
+      })
     : null;
 }
 export async function requireAuth() {
@@ -22,7 +24,8 @@ export async function requireAuth() {
 }
 export async function requireRole(role: Role) {
   const user = await requireAuth();
-  if (user.role !== role && user.role !== 'ADMIN') redirect('/salon');
+  if (!user.emailVerified || (user.role !== role && user.role !== 'ADMIN'))
+    redirect('/salon');
   return user;
 }
 export const requireAdmin = () => requireRole('ADMIN');

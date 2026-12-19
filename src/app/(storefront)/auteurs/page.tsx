@@ -3,6 +3,7 @@ import {
   SectionHeading,
   EmptyState,
 } from '@/components/shared/design';
+import Link from 'next/link';
 export const metadata = { title: 'Espace auteurs' };
 export default function Page() {
   return (
@@ -16,6 +17,12 @@ export default function Page() {
         title="L’espace de publication arrive"
         description="Le dépôt sécurisé, la validation éditoriale et le suivi des ventes seront développés après définition des règles métier."
       />
+      <Link
+        href="/compte/devenir-auteur"
+        className="mt-8 inline-block underline"
+      >
+        Proposer ma candidature d’auteur
+      </Link>
     </Container>
   );
 }

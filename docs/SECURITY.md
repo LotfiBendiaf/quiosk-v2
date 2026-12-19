@@ -13,3 +13,9 @@ Les URL de base restent dans `.env` ignoré par Git. La configuration Prisma éc
 ## Transitions éditoriales
 
 L'action de changement de statut exige une session administrateur, valide l'état source et cible, effectue une mise à jour conditionnelle et écrit l'audit dans la même transaction. La migration d'audit reste à appliquer après vérification de la cible de développement.
+
+## Phase 4.5
+
+`AccountStatus` est séparé de `Role`. Les mutations administratives revérifient l'acteur actif, vérifié et `ADMIN` dans la transaction, indépendamment du rendu de la page. L'acteur ne peut se suspendre. Le dernier administrateur actif ne peut être suspendu ; les opérations sensibles sont sérialisées par isolation `Serializable` et verrou consultatif transactionnel. Les candidatures publiques n'acceptent ni rôle ni statut d'approbation issus du navigateur. Les audits ne contiennent ni mot de passe ni jeton. L'attribution des publications est conservée. La promotion ADMIN reste hors de l'interface.
+
+La validation navigateur 4.5 confirme l'inscription en `READER` malgré un rôle injecté, le refus des routes administrateur aux invités/lecteurs, l'approbation atomique, la révocation de session après promotion et suspension, le maintien du rôle lecteur après refus, la resoumission sans doublon, la restauration et les écritures d'audit. Le contrôle du dernier administrateur est protégé dans le code mais n'a pas été exercé sur la base partagée, qui contient plusieurs administrateurs préexistants ; aucune modification massive de leurs rôles n'a été tentée pour simuler cet état.

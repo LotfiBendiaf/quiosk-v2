@@ -32,3 +32,7 @@ Migration d’audit appliquée sur la branche Neon de développement vérifiée.
 Le Kiosque filtre ses titres de presse sur les catégories en base et sélectionne un numéro récent par titre, avec pagination ; les numéros datés dans le futur ne sont pas encore visibles. La contrainte de prix des numéros payants a été renforcée dans une migration corrective non destructive. Les droits d'achat, d'abonnement et de lecture numérique restent hors périmètre.
 
 Phase 4.4 — acceptation finale : politique de visibilité commune, tri du Comptoir par prix de la dernière édition éligible et couverture navigateur des refus/contraintes. Aucun travail de phase 4.5 n'est engagé.
+
+## Phase 4.5
+
+Gestion des comptes, candidatures et approbations auteurs implémentée sur branche dédiée. La soumission de publications par les auteurs, les revenus, les versements, les abonnements et le lecteur numérique restent hors périmètre. Le retrait d'approbation d'un auteur avec publications existantes nécessite une politique éditoriale ultérieure distincte.
