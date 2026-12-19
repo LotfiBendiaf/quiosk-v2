@@ -52,8 +52,14 @@ Sous Node 24, la validation finale comprend `pnpm lint`, `pnpm typecheck`, `pnpm
 
 Validation du 18 décembre 2026 sous Node 24 : `pnpm lint` réussi avec cinq avertissements d'images non optimisées, `pnpm typecheck`, `pnpm format`, trois passages de `pnpm test` (6/6 chacun) et `pnpm build` réussis. `pnpm test:admin` (scénario 4.3) a réussi, puis le scénario navigateur des éditions a réussi après correction d'une assertion de page introuvable avec rendu diffusé. Les fixtures créées par le test d'éditions sont supprimées, les références d'audit sont préservées et le rôle temporaire `ADMIN` est révoqué.
 
-Restent à compléter avant clôture fonctionnelle de la phase : couverture navigateur exhaustive des doublons, de la presse payante refusée, des transitions de restauration, du filtrage de la liste et des accès lecteurs aux aperçus ; remplacement des sélecteurs natifs par les primitives shadcn adaptées ; optimisation des images ; revue de la présentation du Kiosque par catégorie. Aucun achat ni droit d'accès commercial n'est activé.
+La revue corrective ultérieure remplace cette liste historique : les doublons, la presse payante, la restauration, les accès lecteurs, les dates futures et le tri sont couverts par le scénario d’acceptation. Les sélecteurs natifs restent retenus pour les formulaires HTML ; aucun achat ni droit d’accès commercial n’est activé.
 
 ### Revue Phase 4.4
 
 La politique `isEditionPublicationReady` s'applique à la publication et à chaque modification d'un numéro déjà publié : libellé, description, couverture effective, parent publié et classification/prix doivent rester valides. La réaffectation d'un numéro publié est refusée. Un changement de type parental incompatible avec les numéros existants est également refusé.
+
+### Acceptation finale des éditions
+
+Les sélecteurs natifs des formulaires d'édition restent intentionnellement utilisés : ils participent directement aux formulaires HTML/Server Actions, conservent la navigation clavier et évitent un état client supplémentaire. Les champs de sélection recherchable des référentiels utilisent déjà les primitives shadcn. Le prix d'un magazine public provient exclusivement de son dernier numéro publié et éligible ; le prix historique du titre parent ne sert pas au tri.
+
+Validation finale du 19 décembre 2026 sous Node 24.24.0 : `pnpm lint` réussi sans avertissement ; `pnpm typecheck`, `pnpm format`, trois passages de `pnpm test` (6/6 chacun) et `pnpm build` réussis. Le scénario Playwright des éditions a réussi séparément sur Neon development, sans reset ni seed.

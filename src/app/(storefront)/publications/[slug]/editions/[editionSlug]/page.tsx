@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { getDb } from '@/server/db';
+import { publicEditionWhere } from '@/server/edition-policy';
+import { formatCurrency } from '@/data/catalog';
 import {
   Container,
   EditorialHeading,
@@ -21,7 +23,7 @@ export default async function Page({
   const issue = await getDb().publicationIssue.findFirst({
     where: {
       slug: editionSlug,
-      status: 'PUBLISHED',
+      ...publicEditionWhere(),
       publication: {
         slug,
         status: 'PUBLISHED',
@@ -54,7 +56,7 @@ export default async function Page({
           <p className="mt-8">
             {issue.accessClass === 'FREE'
               ? 'Accès gratuit'
-              : `${(issue.priceMinor || 0) / 100} DZD · prix indicatif, achat indisponible`}
+              : `${formatCurrency(issue.priceMinor!)} · prix indicatif, achat indisponible`}
           </p>
           <p className="mt-4 text-sm text-muted-foreground">
             La lecture numérique et l’achat ne sont pas encore disponibles.

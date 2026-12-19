@@ -37,3 +37,21 @@ export function isEditionPublicationReady(
         issue.currency === 'DZD')
   );
 }
+
+/** A date-only edition becomes public at midnight in Africa/Algiers (UTC+1). */
+export function publicEditionCutoff(now = new Date()): Date {
+  const day = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Algiers',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+  return new Date(`${day}T12:00:00.000Z`);
+}
+
+export function publicEditionWhere(now = new Date()) {
+  return {
+    status: 'PUBLISHED' as const,
+    editionDate: { lte: publicEditionCutoff(now) },
+  };
+}

@@ -14,6 +14,7 @@ import { formatCurrency } from '@/data/catalog';
 import { findPublishedPublication, listPublications } from '@/server/catalog';
 import { getCurrentUser } from '@/server/authorization';
 import { getDb } from '@/server/db';
+import { publicEditionWhere } from '@/server/edition-policy';
 import { toggleFavorite } from '@/server/favorites';
 export async function generateMetadata({
   params,
@@ -39,7 +40,7 @@ export default async function Page({
       : await getDb().publicationIssue.findMany({
           where: {
             publicationId: p.id,
-            status: 'PUBLISHED',
+            ...publicEditionWhere(),
             publication: { status: 'PUBLISHED' },
           },
           orderBy: { editionDate: 'desc' },

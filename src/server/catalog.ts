@@ -2,6 +2,7 @@ import 'server-only';
 import { connection } from 'next/server';
 import { z } from 'zod';
 import { getDb } from './db';
+import { publicEditionWhere } from './edition-policy';
 import type { Publication } from '@/data/catalog';
 import type { Prisma } from '@/generated/prisma/client';
 const slugSchema = z
@@ -89,16 +90,45 @@ export async function listPublications(
         ]
       : undefined,
   };
+  if (tri === 'prix') {
+    // Recurring titles without a publicly eligible edition are excluded.
+    const pricedWhere: Prisma.PublicationWhereInput = {
+      ...where,
+      OR: [
+        { type: 'BOOK' },
+        { type: 'MAGAZINE', issues: { some: publicEditionWhere() } },
+      ],
+      AND: where.OR ? [{ OR: where.OR }] : undefined,
+    };
+    const rows = await getDb().publication.findMany({
+      where: pricedWhere,
+      include: {
+        ...include,
+        issues: {
+          where: publicEditionWhere(),
+          orderBy: [{ editionDate: 'desc' }, { id: 'desc' }],
+          take: 1,
+        },
+      },
+    });
+    rows.sort(
+      (a, b) =>
+        ((a.type === 'BOOK' ? a.priceMinor : a.issues[0]?.priceMinor) ?? 0) -
+          ((b.type === 'BOOK' ? b.priceMinor : b.issues[0]?.priceMinor) ?? 0) ||
+        a.title.localeCompare(b.title) ||
+        a.id.localeCompare(b.id),
+    );
+    return {
+      items: rows.slice((page - 1) * 24, page * 24).map(map),
+      count: rows.length,
+      page,
+    };
+  }
   const [rows, count] = await Promise.all([
     getDb().publication.findMany({
       where,
       include,
-      orderBy:
-        tri === 'prix'
-          ? { priceMinor: 'asc' }
-          : tri === 'titre'
-            ? { title: 'asc' }
-            : { createdAt: 'asc' },
+      orderBy: tri === 'titre' ? { title: 'asc' } : { createdAt: 'asc' },
       take: 24,
       skip: (page - 1) * 24,
     }),

@@ -7,6 +7,7 @@ import {
   PublicationCover,
 } from '@/components/shared/design';
 import { getDb } from '@/server/db';
+import { publicEditionWhere } from '@/server/edition-policy';
 export const metadata = {
   title: 'Le Kiosque du Jour',
   description: 'Découvrez les éditions de presse présentées par Quiosk.',
@@ -34,13 +35,12 @@ export default async function Page({
     Number.isSafeInteger(parsedPage) && parsedPage > 0
       ? Math.min(parsedPage, 1000)
       : 1;
-  const now = new Date();
-  // Future-dated editions stay hidden until their edition date, even if marked PUBLISHED.
+  const visibleIssue = publicEditionWhere();
   const where = {
     type: 'PRESS' as const,
     status: 'PUBLISHED' as const,
     issues: {
-      some: { status: 'PUBLISHED' as const, editionDate: { lte: now } },
+      some: visibleIssue,
     },
   };
   // Category relations use IDs, not slugs.
@@ -62,7 +62,7 @@ export default async function Page({
       take: PAGE_SIZE,
       include: {
         issues: {
-          where: { status: 'PUBLISHED', editionDate: { lte: now } },
+          where: visibleIssue,
           orderBy: [{ editionDate: 'desc' }, { id: 'desc' }],
           take: 1,
         },

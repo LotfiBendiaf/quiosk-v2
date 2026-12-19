@@ -31,3 +31,7 @@ La migration complémentaire `20261218130000_issue_parent_type_guard` empêche a
 ## Correction Phase 4.4
 
 La migration additive `20261218140000_issue_price_nonnull` a été appliquée sur la cible Neon `development` vérifiée, sans reset ni seed. Le CHECK impose désormais explicitement `priceMinor IS NOT NULL` et `currency IS NOT NULL` pour les numéros payants ; les numéros gratuits conservent les deux valeurs à `NULL`. Les éditions de presse payantes et les éditions rattachées à un livre restent interdites par les gardes parentales.
+
+### Éligibilité publique des numéros
+
+Un numéro n'est public que si son statut et celui de son parent sont `PUBLISHED` et si sa date d'édition n'est pas future selon le jour civil `Africa/Algiers`. La date est stockée à midi UTC comme date représentative ; la comparaison publique se fait avec midi UTC du jour local, afin qu'une édition du jour soit visible dès minuit à Alger. Les contraintes SQL imposent le couple prix/devise nul pour `FREE` et un prix strictement positif en DZD pour `PAID`.

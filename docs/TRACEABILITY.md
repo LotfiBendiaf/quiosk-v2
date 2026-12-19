@@ -57,3 +57,5 @@ UI architecture audit: `docs/UI_AUDIT.md`; component policy: `docs/COMPONENT_GUI
 
 | Phase 4.4 — correction prix | `prisma/migrations/20261218140000_issue_price_nonnull` | CHECK non-null explicite appliqué sur Neon development sans reset ni seed |
 | Phase 4.4 — Kiosque | `src/app/(storefront)/kiosque/page.tsx` | Catégories DB, filtre URL, dernier numéro par titre en requête bornée, dates futures exclues |
+
+Phase 4.4 : le tri `prix` inclut les livres et les magazines ayant au moins une édition publique éligible ; les magazines sans édition éligible sont exclus de ce tri. Le prix d'un magazine est celui de sa dernière édition éligible (date décroissante, identifiant en départage). La visibilité des éditions est calculée selon `Africa/Algiers` sur les routes publiques ; les aperçus administratifs restent privés.
