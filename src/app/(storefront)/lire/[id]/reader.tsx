@@ -30,12 +30,15 @@ export function Reader({
   const [bookmarks, setBookmarks] = useState<number[]>([]);
   const [restored, setRestored] = useState(false);
   useEffect(() => {
-    const saved = readGuestProgress().find(
-      (p) =>
-        p.publicationId === id &&
-        p.issueId === issueId &&
-        p.preview === preview,
-    );
+    const saved =
+      authenticated && !preview
+        ? undefined
+        : readGuestProgress().find(
+            (p) =>
+              p.publicationId === id &&
+              p.issueId === issueId &&
+              p.preview === preview,
+          );
     if (saved) {
       const marked = Number(
         new URL(window.location.href).hash.replace('#page=', ''),
@@ -54,7 +57,7 @@ export function Reader({
       });
     }
     queueMicrotask(() => setRestored(true));
-  }, [id, issueId, preview]);
+  }, [id, issueId, preview, authenticated]);
   useEffect(() => {
     let active = true;
     (async () => {
@@ -101,7 +104,7 @@ export function Reader({
       void saveProgress(id, issueId, page, false, pdf.numPages);
   }, [id, issueId, page, preview, pdf, authenticated]);
   useEffect(() => {
-    if (!pdf || !restored) return;
+    if (!pdf || !restored || (authenticated && !preview)) return;
     const safePage = Math.min(page, pdf.numPages);
     if (safePage !== page) {
       queueMicrotask(() => setPage(safePage));
@@ -118,7 +121,18 @@ export function Reader({
       dark,
       zoom,
     });
-  }, [id, issueId, preview, page, pdf, bookmarks, dark, zoom, restored]);
+  }, [
+    id,
+    issueId,
+    preview,
+    page,
+    pdf,
+    bookmarks,
+    dark,
+    zoom,
+    restored,
+    authenticated,
+  ]);
   return (
     <div
       ref={frame}

@@ -111,7 +111,7 @@ export function GuestSalon({
           onClick={async () => {
             const result = await synchronizeGuestProgress(readGuestProgress());
             if (result.imported) {
-              clearGuestProgress();
+              clearGuestProgress(result.synchronized);
               setMessage(`${result.imported} lecture(s) synchronisée(s).`);
             } else setMessage('Aucune lecture éligible à synchroniser.');
           }}

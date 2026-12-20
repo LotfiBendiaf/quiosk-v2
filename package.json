@@ -24,7 +24,8 @@
     "test:admin": "playwright test",
     "uat": "tsx scripts/uat.ts",
     "uat:content": "node scripts/uat-content.mjs .uat-content",
-    "test:uat": "tsx scripts/uat-acceptance.ts"
+    "test:uat": "tsx scripts/uat-acceptance.ts",
+    "test:uat:browser": "playwright test -c playwright.uat.config.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

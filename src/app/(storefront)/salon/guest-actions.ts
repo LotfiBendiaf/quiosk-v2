@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getCurrentUser } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { readingAccess } from '@/server/reading-access';
+import { publicEditionWhere } from '@/server/edition-policy';
 const entry = z
   .object({
     publicationId: z.string().min(1).max(100),
@@ -40,15 +41,52 @@ export async function describeGuestProgress(input: unknown) {
 }
 export async function synchronizeGuestProgress(input: unknown) {
   const user = await getCurrentUser();
-  if (!user) return { imported: 0 };
+  if (!user)
+    return {
+      imported: 0,
+      synchronized: [] as {
+        publicationId: string;
+        issueId: string;
+        preview: boolean;
+      }[],
+    };
   const parsed = z.array(entry).max(100).safeParse(input);
-  if (!parsed.success) return { imported: 0 };
+  if (!parsed.success)
+    return {
+      imported: 0,
+      synchronized: [] as {
+        publicationId: string;
+        issueId: string;
+        preview: boolean;
+      }[],
+    };
   const db = getDb();
-  let imported = 0;
+  const synchronized: {
+    publicationId: string;
+    issueId: string;
+    preview: boolean;
+  }[] = [];
   for (const p of parsed.data) {
-    if (
-      p.preview ||
-      !(await readingAccess(p.publicationId, p.issueId, user.id))
+    if (p.preview) continue;
+    const publication = await db.publication.findUnique({
+      where: { id: p.publicationId },
+      select: { status: true, accessClass: true, documentAssetId: true },
+    });
+    if (!publication || publication.status !== 'PUBLISHED') continue;
+    if (p.issueId) {
+      const issue = await db.publicationIssue.findFirst({
+        where: {
+          id: p.issueId,
+          publicationId: p.publicationId,
+          ...publicEditionWhere(),
+          accessClass: 'FREE',
+          documentAssetId: { not: null },
+        },
+      });
+      if (!issue) continue;
+    } else if (
+      publication.accessClass !== 'FREE' ||
+      !publication.documentAssetId
     )
       continue;
     const where = {
@@ -75,7 +113,11 @@ export async function synchronizeGuestProgress(input: unknown) {
         ],
       },
     });
-    imported++;
+    synchronized.push({
+      publicationId: p.publicationId,
+      issueId: p.issueId,
+      preview: false,
+    });
   }
-  return { imported };
+  return { imported: synchronized.length, synchronized };
 }

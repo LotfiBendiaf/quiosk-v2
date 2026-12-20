@@ -1,13 +1,19 @@
 import { test, expect } from '@playwright/test';
 
 const publication = process.env.UAT_PRESS_ID;
+const pressIssue = process.env.UAT_PRESS_ISSUE_ID;
 const magazine = process.env.UAT_MAGAZINE_ID;
 const issue = process.env.UAT_MAGAZINE_ISSUE_ID;
 const paid = process.env.UAT_PAID_ID;
 
 test.beforeEach(() => {
   test.skip(
-    !process.env.UAT_BASE_URL || !publication || !magazine || !issue || !paid,
+    !process.env.UAT_BASE_URL ||
+      !publication ||
+      !pressIssue ||
+      !magazine ||
+      !issue ||
+      !paid,
     'Cible et IDs UAT requis',
   );
 });
@@ -16,19 +22,30 @@ test('lecture anonyme de presse, magazine et aperçu avec reprise et marque-page
   page,
 }) => {
   for (const path of [
-    `/lire/${publication}`,
+    `/lire/${publication}?issue=${pressIssue}`,
     `/lire/${magazine}?issue=${issue}`,
     `/lire/${paid}?preview=1`,
   ]) {
     await page.goto(path);
     await expect(page.getByText(/Page 1 \/ /)).toBeVisible();
     await expect(page.locator('canvas')).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .locator('canvas')
+          .evaluate(
+            (canvas: HTMLCanvasElement) =>
+              canvas.width > 0 && canvas.height > 0,
+          ),
+      )
+      .toBe(true);
   }
-  await page.goto(`/lire/${publication}`);
+  await page.goto(`/lire/${publication}?issue=${pressIssue}`);
   await page.getByRole('button', { name: 'Suivante' }).click();
   await page.getByRole('button', { name: 'Marquer cette page' }).click();
   await page.reload();
   await expect(page.getByText(/Page 2 \/ /)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Page 2' })).toBeVisible();
   await page.goto('/salon');
   await expect(page.getByText('Marque-pages locaux :')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Page 2' })).toBeVisible();
@@ -39,7 +56,7 @@ test('connexion et synchronisation des lectures locales', async ({ page }) => {
     !process.env.UAT_READER_EMAIL || !process.env.UAT_READER_PASSWORD,
     'Compte UAT requis',
   );
-  await page.goto(`/lire/${publication}`);
+  await page.goto(`/lire/${publication}?issue=${pressIssue}`);
   await expect(page.getByText(/Page 1 \/ /)).toBeVisible();
   await page.getByRole('button', { name: 'Suivante' }).click();
   await page.goto('/connexion');
@@ -51,6 +68,9 @@ test('connexion et synchronisation des lectures locales', async ({ page }) => {
     .getByRole('button', { name: 'Synchroniser mes lectures locales' })
     .click();
   await expect(page.getByRole('status')).toContainText('synchronisée');
+  await expect(page.getByText(/Page 2 sur/)).toHaveCount(0);
+  await page.goto(`/lire/${publication}?issue=${pressIssue}`);
+  await expect(page.getByText(/Page 2 \/ /)).toBeVisible();
 });
 
 test('le document payant complet reste inaccessible anonymement', async ({
@@ -94,4 +114,25 @@ test('paiement simulé sur le déploiement UAT autorisé', async ({ page }) => {
   await page.goto(`/commande/${process.env.UAT_PENDING_ORDER_ID}`);
   await page.getByRole('button', { name: /Simuler le paiement UAT/ }).click();
   await expect(page.getByText('Paiement confirmé')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Paiement confirmé')).toBeVisible();
+});
+
+test('un navigateur partagé ne révèle pas la lecture du compte précédent', async ({
+  page,
+}) => {
+  test.skip(
+    !process.env.UAT_READER_EMAIL || !process.env.UAT_READER_PASSWORD,
+    'Compte UAT requis',
+  );
+  await page.goto('/connexion');
+  await page.getByLabel('Adresse e-mail').fill(process.env.UAT_READER_EMAIL!);
+  await page.getByLabel('Mot de passe').fill(process.env.UAT_READER_PASSWORD!);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await page.goto(`/lire/${publication}?issue=${pressIssue}`);
+  await expect(page.getByText(/Page 1 \/ /)).toBeVisible();
+  await page.getByRole('button', { name: 'Suivante' }).click();
+  await page.context().clearCookies();
+  await page.goto('/salon');
+  await expect(page.getByText(/Page 2 sur/)).toHaveCount(0);
 });
