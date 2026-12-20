@@ -29,4 +29,13 @@ export async function requireRole(role: Role) {
   return user;
 }
 export const requireAdmin = () => requireRole('ADMIN');
-export const requireAuthor = () => requireRole('AUTHOR');
+export async function requireAuthor() {
+  const user = await requireAuth();
+  if (!user.emailVerified || user.role !== 'AUTHOR') redirect('/salon');
+  const profile = await getDb().authorProfile.findUnique({
+    where: { userId: user.id },
+    select: { approvalStatus: true },
+  });
+  if (profile?.approvalStatus !== 'APPROVED') redirect('/salon');
+  return user;
+}
