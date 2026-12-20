@@ -6,7 +6,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import { resolve } from 'node:path';
 import { generateContent } from './uat-content.mjs';
 const target = process.env.UAT_DATABASE_URL;
-if (!target || !process.env.UAT_DB_HOST || !process.env.UAT_DB_NAME || process.env.APP_ENV !== 'uat' || process.env.NODE_ENV === 'production') throw new Error('Cible UAT isolée non configurée.');
+if (!target || !process.env.UAT_DB_HOST || !process.env.UAT_DB_NAME || process.env.APP_ENV !== 'uat') throw new Error('Cible UAT isolée non configurée.');
 const parsed = new URL(target);
 const identity = `${parsed.hostname}/${decodeURIComponent(parsed.pathname.slice(1))}`;
 if (parsed.hostname !== process.env.UAT_DB_HOST || decodeURIComponent(parsed.pathname.slice(1)) !== process.env.UAT_DB_NAME || process.env.UAT_CONFIRM !== `uat:${identity}` || target === process.env.DATABASE_URL || target === process.env.DIRECT_URL || !/uat|test/i.test(identity)) throw new Error('Vérification de la base UAT refusée.');

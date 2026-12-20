@@ -6,6 +6,7 @@ import {
 } from '@/components/shared/design';
 import { getCurrentUser } from '@/server/authorization';
 import { getDb } from '@/server/db';
+import { GuestSalon } from '@/components/reading/guest-salon';
 export const metadata = { title: 'Mon Salon' };
 export default async function Page() {
   const user = await getCurrentUser();
@@ -17,6 +18,9 @@ export default async function Page() {
           title="Mon Salon"
           description="Un lieu à vous, pour retrouver vos découvertes."
         />
+        <div className="mt-8">
+          <GuestSalon />
+        </div>
         <p className="mt-8">
           <Link href="/connexion" className="text-champagne underline">
             Se connecter
@@ -66,6 +70,7 @@ export default async function Page() {
           Paramètres du compte
         </Link>
       </nav>
+      <GuestSalon authenticated />
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Ma bibliothèque</h2>
         {entitlements.length ? (

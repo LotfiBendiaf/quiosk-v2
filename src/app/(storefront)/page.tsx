@@ -10,6 +10,7 @@ import { getCurrentUser } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { publicEditionWhere } from '@/server/edition-policy';
 import { formatCurrency } from '@/data/catalog';
+import { GuestSalon } from '@/components/reading/guest-salon';
 export const metadata = {
   title: 'Accueil',
   description: 'Quiosk, votre maison de lecture : presse, livres et magazines.',
@@ -195,11 +196,7 @@ export default async function Home() {
           </p>
           {!user ? (
             <div className="border-t border-wine py-4">
-              <p className="mb-4 text-sm text-rose">
-                Connectez-vous pour retrouver vos lectures et votre
-                bibliothèque.
-              </p>
-              <SecondaryButton href="/connexion">Se connecter</SecondaryButton>
+              <GuestSalon compact />
             </div>
           ) : progress.length ? (
             progress.map((p) => (
@@ -212,8 +209,25 @@ export default async function Home() {
                     <b className="block truncate font-serif text-[19px]">
                       {p.publication.title}
                     </b>
-                    <span className="text-xs text-rose">Page {p.page} · {p.bookmarkPages.length} marque-page{p.bookmarkPages.length > 1 ? 'x' : ''}</span>
-                    <div role="progressbar" aria-label={`Progression de ${p.publication.title}`} aria-valuenow={Math.min(p.page, 7)} aria-valuemin={0} aria-valuemax={7} className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-wine"><div className="h-full rounded-full bg-copper" style={{ width: `${Math.min(100, Math.round(p.page / 7 * 100))}%` }} /></div>
+                    <span className="text-xs text-rose">
+                      Page {p.page} · {p.bookmarkPages.length} marque-page
+                      {p.bookmarkPages.length > 1 ? 'x' : ''}
+                    </span>
+                    <div
+                      role="progressbar"
+                      aria-label={`Progression de ${p.publication.title}`}
+                      aria-valuenow={Math.min(p.page, 7)}
+                      aria-valuemin={0}
+                      aria-valuemax={7}
+                      className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-wine"
+                    >
+                      <div
+                        className="h-full rounded-full bg-copper"
+                        style={{
+                          width: `${Math.min(100, Math.round((p.page / 7) * 100))}%`,
+                        }}
+                      />
+                    </div>
                   </div>
                   <Link
                     className={buttonVariants({

@@ -1,6 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { saveProgress } from './actions';
+import {
+  readGuestProgress,
+  writeGuestProgress,
+} from '@/components/reading/guest-progress';
 export function Reader({
   id,
   issueId,
@@ -23,6 +27,34 @@ export function Reader({
   const [zoom, setZoom] = useState(1);
   const [dark, setDark] = useState(false);
   const [error, setError] = useState('');
+  const [bookmarks, setBookmarks] = useState<number[]>([]);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    const saved = readGuestProgress().find(
+      (p) =>
+        p.publicationId === id &&
+        p.issueId === issueId &&
+        p.preview === preview,
+    );
+    if (saved) {
+      const marked = Number(
+        new URL(window.location.href).hash.replace('#page=', ''),
+      );
+      queueMicrotask(() =>
+        setPage(
+          Number.isSafeInteger(marked) && saved.bookmarks.includes(marked)
+            ? marked
+            : saved.page,
+        ),
+      );
+      queueMicrotask(() => {
+        setZoom(saved.zoom);
+        setDark(saved.dark);
+        setBookmarks(saved.bookmarks);
+      });
+    }
+    queueMicrotask(() => setRestored(true));
+  }, [id, issueId, preview]);
   useEffect(() => {
     let active = true;
     (async () => {
@@ -68,6 +100,25 @@ export function Reader({
     if (!preview && pdf && authenticated)
       void saveProgress(id, issueId, page, false, pdf.numPages);
   }, [id, issueId, page, preview, pdf, authenticated]);
+  useEffect(() => {
+    if (!pdf || !restored) return;
+    const safePage = Math.min(page, pdf.numPages);
+    if (safePage !== page) {
+      queueMicrotask(() => setPage(safePage));
+      return;
+    }
+    writeGuestProgress({
+      publicationId: id,
+      issueId,
+      preview,
+      page,
+      totalPages: pdf.numPages,
+      lastRead: new Date().toISOString(),
+      bookmarks,
+      dark,
+      zoom,
+    });
+  }, [id, issueId, preview, page, pdf, bookmarks, dark, zoom, restored]);
   return (
     <div
       ref={frame}
@@ -94,15 +145,17 @@ export function Reader({
         <button onClick={() => frame.current?.requestFullscreen()}>
           Plein écran
         </button>
-        {!preview && authenticated && (
+        {
           <button
-            onClick={() =>
-              pdf && saveProgress(id, issueId, page, true, pdf.numPages)
-            }
+            onClick={() => {
+              setBookmarks((current) => [...new Set([...current, page])]);
+              if (!preview && authenticated && pdf)
+                void saveProgress(id, issueId, page, true, pdf.numPages);
+            }}
           >
             Marquer cette page
           </button>
-        )}
+        }
       </div>
       {error ? (
         <p>{error}</p>
