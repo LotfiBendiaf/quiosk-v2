@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireAuth, requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
+import { publicEditionWhere } from '@/server/edition-policy';
 export async function createOrder(form: FormData) {
   const user = await requireAuth();
   const db = getDb();
@@ -21,7 +22,7 @@ export async function createOrder(form: FormData) {
   const issueId = String(form.get('issueId') || '');
   const issue = issueId
     ? await db.publicationIssue.findFirst({
-        where: { id: issueId, publicationId: id, status: 'PUBLISHED' },
+        where: { id: issueId, publicationId: id, ...publicEditionWhere() },
       })
     : null;
   if (issueId && !issue) throw new Error('Édition indisponible');
@@ -29,6 +30,8 @@ export async function createOrder(form: FormData) {
   if (
     !p ||
     p.status !== 'PUBLISHED' ||
+    (p.type === 'MAGAZINE' && !issue) ||
+    p.type === 'PRESS' ||
     (issue || p).accessClass !== 'PAID' ||
     !(issue || p).priceMinor
   )
@@ -51,6 +54,7 @@ export async function confirmOrder(form: FormData) {
     throw new Error('Référence externe ou note de vérification requise.');
   const db = getDb();
   await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "PurchaseOrder" WHERE id = ${id} FOR UPDATE`;
     const order = await tx.purchaseOrder.findUnique({ where: { id } });
     if (!order || order.status !== 'PENDING') return;
     await tx.purchaseOrder.update({

@@ -1,8 +1,18 @@
-import { requireRole } from '@/server/authorization';
+import { requireAuth } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { mediaClient } from '@/server/cloudinary';
 export async function POST(request: Request) {
-  const user = await requireRole('AUTHOR');
+  const user = await requireAuth();
+  if (!user.emailVerified || !['AUTHOR', 'ADMIN'].includes(user.role))
+    return Response.json({ error: 'Accès interdit' }, { status: 403 });
+  if (user.role === 'AUTHOR') {
+    const profile = await getDb().authorProfile.findUnique({
+      where: { userId: user.id },
+      select: { approvalStatus: true },
+    });
+    if (profile?.approvalStatus !== 'APPROVED')
+      return Response.json({ error: 'Auteur non approuvé' }, { status: 403 });
+  }
   const data = await request.formData();
   const file = data.get('file');
   const kind = data.get('kind');
@@ -32,7 +42,7 @@ export async function POST(request: Request) {
   }>((resolve, reject) => {
     const stream = mediaClient().uploader.upload_stream(
       {
-        folder: `quiosk/${user.id}`,
+        folder: `quiosk/${process.env.APP_ENV === 'uat' ? 'uat' : process.env.APP_ENV === 'production' ? 'production' : 'development'}/${user.id}`,
         resource_type: pdf ? 'image' : 'image',
         type: pdf ? 'authenticated' : 'upload',
         format: pdf ? 'pdf' : undefined,

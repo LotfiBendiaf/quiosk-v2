@@ -1,5 +1,6 @@
 import 'server-only';
 import { getDb } from './db';
+import { publicEditionWhere } from './edition-policy';
 
 export async function readingAccess(
   id: string,
@@ -15,7 +16,7 @@ export async function readingAccess(
   if (!publication || publication.status !== 'PUBLISHED') return null;
   const issue = issueId
     ? await db.publicationIssue.findFirst({
-        where: { id: issueId, publicationId: id, status: 'PUBLISHED' },
+        where: { id: issueId, publicationId: id, ...publicEditionWhere() },
         include: { documentAsset: true, previewAsset: true },
       })
     : null;
