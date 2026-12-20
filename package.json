@@ -21,7 +21,10 @@
     "test:editorial": "tsx --test scripts/editorial-policy.test.ts",
     "test:validation": "tsx --test scripts/publication-input.test.ts",
     "test": "tsx --test scripts/*.test.ts",
-    "test:admin": "playwright test"
+    "test:admin": "playwright test",
+    "uat": "tsx scripts/uat.ts",
+    "uat:content": "node scripts/uat-content.mjs .uat-content",
+    "test:uat": "tsx scripts/uat-acceptance.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

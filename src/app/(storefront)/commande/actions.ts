@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth, requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { publicEditionWhere } from '@/server/edition-policy';
+import { fulfillOrder } from '@/server/order-fulfillment';
 export async function createOrder(form: FormData) {
   const user = await requireAuth();
   const db = getDb();
@@ -53,49 +54,7 @@ export async function confirmOrder(form: FormData) {
   if (verification.length < 8)
     throw new Error('Référence externe ou note de vérification requise.');
   const db = getDb();
-  await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "PurchaseOrder" WHERE id = ${id} FOR UPDATE`;
-    const order = await tx.purchaseOrder.findUnique({ where: { id } });
-    if (!order || order.status !== 'PENDING') return;
-    await tx.purchaseOrder.update({
-      where: { id },
-      data: {
-        status: 'CONFIRMED',
-        confirmedAt: new Date(),
-        confirmedById: admin.id,
-        paymentVerification: verification,
-      },
-    });
-    if (order.plan) {
-      const expires = new Date();
-      expires.setMonth(expires.getMonth() + 1);
-      await tx.passSubscription.create({
-        data: {
-          orderId: id,
-          userId: order.userId,
-          plan: order.plan,
-          expiresAt: expires,
-        },
-      });
-    } else
-      await tx.readingEntitlement.create({
-        data: {
-          orderId: id,
-          userId: order.userId,
-          publicationId: order.publicationId,
-          issueId: order.issueId,
-        },
-      });
-    await tx.auditLog.create({
-      data: {
-        actorId: admin.id,
-        action: 'CONFIRM_PAYMENT',
-        entityType: 'PurchaseOrder',
-        entityId: id,
-        metadata: { verification },
-      },
-    });
-  });
+  await fulfillOrder(db, id, admin.id, verification);
   revalidatePath('/administration/commandes');
   revalidatePath('/salon');
 }

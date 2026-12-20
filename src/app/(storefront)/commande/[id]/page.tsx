@@ -1,5 +1,6 @@
 import { requireAuth } from '@/server/authorization';
 import { getDb } from '@/server/db';
+import { simulateUatPayment } from './uat-action';
 export default async function Page({
   params,
 }: {
@@ -25,6 +26,7 @@ export default async function Page({
           ? 'En attente de confirmation du paiement'
           : 'Paiement confirmé'}
       </p>
+      {process.env.NODE_ENV !== 'production' && process.env.APP_ENV === 'uat' && process.env.ENABLE_UAT_PAYMENTS === 'true' && order.status === 'PENDING' && [process.env.UAT_READER_EMAIL,process.env.UAT_SUBSCRIBER_EMAIL,process.env.UAT_AUTHOR_EMAIL,process.env.UAT_ADMIN_EMAIL].includes(user.email) && <form action={simulateUatPayment} className="mt-5"><input type="hidden" name="id" value={order.id}/><button className="rounded border p-3">Simuler le paiement UAT — aucun débit réel</button></form>}
       <p className="mt-5">
         Pour régler cette commande, contactez l’équipe Quiosk en indiquant sa
         référence. L’accès sera activé uniquement après vérification

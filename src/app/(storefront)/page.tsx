@@ -212,7 +212,8 @@ export default async function Home() {
                     <b className="block truncate font-serif text-[19px]">
                       {p.publication.title}
                     </b>
-                    <span className="text-xs text-rose">Page {p.page}</span>
+                    <span className="text-xs text-rose">Page {p.page} · {p.bookmarkPages.length} marque-page{p.bookmarkPages.length > 1 ? 'x' : ''}</span>
+                    <div role="progressbar" aria-label={`Progression de ${p.publication.title}`} aria-valuenow={Math.min(p.page, 7)} aria-valuemin={0} aria-valuemax={7} className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-wine"><div className="h-full rounded-full bg-copper" style={{ width: `${Math.min(100, Math.round(p.page / 7 * 100))}%` }} /></div>
                   </div>
                   <Link
                     className={buttonVariants({
