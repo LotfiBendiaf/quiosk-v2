@@ -148,6 +148,7 @@ model Publication {
   language String @default("fr")
   publishedAt DateTime?
   priceMinor Int?
+  subscriptionEligible Boolean @default(false)
   currency String? @db.VarChar(3)
   publisherId String?
   publisher Publisher? @relation(fields: [publisherId], references: [id], onDelete: Restrict)
@@ -198,6 +199,7 @@ model PublicationIssue {
   status PublicationStatus @default(DRAFT)
   accessClass AccessClass
   priceMinor Int?
+  subscriptionEligible Boolean @default(false)
   currency String? @db.VarChar(3)
   publishedAt DateTime?
   createdAt DateTime @default(now())
@@ -254,6 +256,8 @@ model MediaAsset {
   resourceType String
   deliveryType String
   format String?
+  ownerId String?
+  purpose String?
   createdAt DateTime @default(now())
   publicationCover Publication? @relation("PublicationCoverAsset")
   publicationDocument Publication? @relation("PublicationDocument")
@@ -277,6 +281,7 @@ model PurchaseOrder {
   createdAt DateTime @default(now())
   confirmedAt DateTime?
   confirmedById String?
+  paymentVerification String? @db.Text
   entitlement ReadingEntitlement?
   subscription PassSubscription?
   @@index([userId, createdAt])
@@ -303,7 +308,15 @@ model PassSubscription {
   plan PassPlan
   startsAt DateTime @default(now())
   expiresAt DateTime
+  readings PassReading[]
   @@index([userId, expiresAt])
+}
+model PassReading {
+  subscriptionId String
+  contentId String
+  subscription PassSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@id([subscriptionId, contentId])
 }
 model ReadingProgress {
   userId String

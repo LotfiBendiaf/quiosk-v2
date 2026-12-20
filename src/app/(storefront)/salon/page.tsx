@@ -34,7 +34,26 @@ export default async function Page() {
     include: { publication: true },
     orderBy: { createdAt: 'desc' },
   });
-  const [orders,entitlements,progress,subscriptions] = await Promise.all([getDb().purchaseOrder.findMany({where:{userId:user.id},include:{publication:true},orderBy:{createdAt:'desc'}}),getDb().readingEntitlement.findMany({where:{userId:user.id},include:{publication:true}}),getDb().readingProgress.findMany({where:{userId:user.id},include:{publication:true},orderBy:{updatedAt:'desc'}}),getDb().passSubscription.findMany({where:{userId:user.id,expiresAt:{gt:new Date()}},orderBy:{expiresAt:'desc'}})]);
+  const [orders, entitlements, progress, subscriptions] = await Promise.all([
+    getDb().purchaseOrder.findMany({
+      where: { userId: user.id },
+      include: { publication: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+    getDb().readingEntitlement.findMany({
+      where: { userId: user.id },
+      include: { publication: true, issue: true },
+    }),
+    getDb().readingProgress.findMany({
+      where: { userId: user.id },
+      include: { publication: true },
+      orderBy: { updatedAt: 'desc' },
+    }),
+    getDb().passSubscription.findMany({
+      where: { userId: user.id, expiresAt: { gt: new Date() } },
+      orderBy: { expiresAt: 'desc' },
+    }),
+  ]);
   return (
     <Container className="py-20">
       <SectionHeading
@@ -49,7 +68,27 @@ export default async function Page() {
       </nav>
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Ma bibliothèque</h2>
-        {entitlements.length ? <ul>{entitlements.map(e=><li key={e.id}><Link href={`/lire/${e.publicationId}`} className="underline">{e.publication?.title}</Link></li>)}</ul> : <EmptyState title="Aucun titre acquis" description="Vos achats confirmés apparaîtront ici." />}
+        {entitlements.length ? (
+          <ul>
+            {entitlements.map((e) => (
+              <li key={e.id}>
+                <Link
+                  href={`/lire/${e.publicationId}${e.issueId ? `?issue=${e.issueId}` : ''}`}
+                  className="underline"
+                >
+                  {e.issue
+                    ? `${e.publication?.title} · ${e.issue.editionLabel || e.issue.issueNumber}`
+                    : e.publication?.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            title="Aucun titre acquis"
+            description="Vos achats confirmés apparaîtront ici."
+          />
+        )}
       </section>
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Mes favoris</h2>
@@ -75,11 +114,54 @@ export default async function Page() {
       </section>
       <section className="mt-10">
         <h2 className="font-serif text-3xl">Mes abonnements</h2>
-        {subscriptions.length ? <p>{subscriptions[0].plan} · actif jusqu’au {subscriptions[0].expiresAt.toLocaleDateString('fr-DZ')}</p> : <Link href="/pass" className="underline">Découvrir les Pass</Link>}
+        {subscriptions.length ? (
+          <p>
+            {subscriptions[0].plan} · actif jusqu’au{' '}
+            {subscriptions[0].expiresAt.toLocaleDateString('fr-DZ')}
+            {subscriptions[0].plan === 'DECOUVERTE'
+              ? ` · ${20 - (await getDb().passReading.count({ where: { subscriptionId: subscriptions[0].id } }))} lectures restantes`
+              : ''}
+          </p>
+        ) : (
+          <Link href="/pass" className="underline">
+            Découvrir les Pass
+          </Link>
+        )}
       </section>
-      <section className="mt-10"><h2 className="font-serif text-3xl">Reprendre la lecture</h2>{progress.map(p=><p key={p.publicationId}><Link href={`/lire/${p.publicationId}`} className="underline">{p.publication.title} · page {p.page}</Link></p>)}</section>
-      <section className="mt-10"><h2 className="font-serif text-3xl">Historique et marque-pages</h2>{progress.map(p=><p key={p.publicationId}>{p.publication.title} · dernière lecture {p.updatedAt.toLocaleDateString('fr-DZ')} · pages marquées : {p.bookmarkPages.join(', ')||'aucune'}</p>)}</section>
-      <section className="mt-10"><h2 className="font-serif text-3xl">Commandes</h2>{orders.map(o=><p key={o.id}><Link className="underline" href={`/commande/${o.id}`}>{o.publication?.title||o.plan} · {o.status==='CONFIRMED'?'confirmée':'en attente'}</Link></p>)}</section>
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl">Reprendre la lecture</h2>
+        {progress.map((p) => (
+          <p key={p.publicationId}>
+            <Link
+              href={`/lire/${p.publicationId}${p.issueId ? `?issue=${p.issueId}` : ''}`}
+              className="underline"
+            >
+              {p.publication.title} · page {p.page}
+            </Link>
+          </p>
+        ))}
+      </section>
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl">Historique et marque-pages</h2>
+        {progress.map((p) => (
+          <p key={p.publicationId}>
+            {p.publication.title} · dernière lecture{' '}
+            {p.updatedAt.toLocaleDateString('fr-DZ')} · pages marquées :{' '}
+            {p.bookmarkPages.join(', ') || 'aucune'}
+          </p>
+        ))}
+      </section>
+      <section className="mt-10">
+        <h2 className="font-serif text-3xl">Commandes</h2>
+        {orders.map((o) => (
+          <p key={o.id}>
+            <Link className="underline" href={`/commande/${o.id}`}>
+              {o.publication?.title || o.plan} ·{' '}
+              {o.status === 'CONFIRMED' ? 'confirmée' : 'en attente'}
+            </Link>
+          </p>
+        ))}
+      </section>
     </Container>
   );
 }

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { Prisma } from '@/generated/prisma/client';
 import { requireAdmin } from '@/server/authorization';
+import { validateMedia } from '@/server/media-ownership';
 import { getDb } from '@/server/db';
 import { canTransition } from '@/server/editorial-policy';
 import { editionSchema } from '@/server/edition-input';
@@ -50,6 +51,11 @@ export async function saveEdition(
     };
   const v = parsed.data;
   try {
+    await validateMedia(actor.id, {
+      coverAssetId: v.coverAssetId,
+      documentAssetId: v.documentAssetId,
+      previewAssetId: v.previewAssetId,
+    });
     const result = await getDb().$transaction(
       async (tx) => {
         const parent = await tx.publication.findUnique({
@@ -111,9 +117,9 @@ export async function saveEdition(
           editionDate: new Date(`${v.editionDate}T12:00:00.000Z`),
           description: v.description || null,
           coverImage: v.coverImage || null,
-          ...(v.coverAssetId ? {coverAssetId:v.coverAssetId}:{}),
-          ...(v.documentAssetId ? {documentAssetId:v.documentAssetId}:{}),
-          ...(v.previewAssetId ? {previewAssetId:v.previewAssetId}:{}),
+          ...(v.coverAssetId ? { coverAssetId: v.coverAssetId } : {}),
+          ...(v.documentAssetId ? { documentAssetId: v.documentAssetId } : {}),
+          ...(v.previewAssetId ? { previewAssetId: v.previewAssetId } : {}),
           accessClass: v.accessClass,
           priceMinor:
             v.accessClass === 'PAID' ? priceToMinor(v.priceDzd) : null,

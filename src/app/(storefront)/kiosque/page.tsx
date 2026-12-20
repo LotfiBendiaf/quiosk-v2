@@ -72,13 +72,13 @@ export default async function Page({
   ]);
   return (
     <Container className="py-16 sm:py-24">
-      <Eyebrow>Éditions de démonstration · Accès gratuit envisagé</Eyebrow>
+      <Eyebrow>Presse gratuite · Lecture numérique</Eyebrow>
       <EditorialHeading className="mt-6">
         Le Kiosque <em className="text-champagne">du Jour.</em>
       </EditorialHeading>
       <p className="mt-6 max-w-2xl text-rose">
-        Une sélection de presse quotidienne à explorer. La lecture numérique
-        sera proposée ultérieurement.
+        Les éditions gratuites sont disponibles à la lecture dès leur
+        publication.
       </p>
       <nav
         aria-label="Catégories de presse"
@@ -108,7 +108,7 @@ export default async function Page({
             return (
               <Link
                 key={title.id}
-                href={`/publications/${title.slug}/editions/${issue.slug}`}
+                href={`/lire/${title.id}?issue=${issue.id}`}
                 className="rounded-lg border p-5"
               >
                 <div className="mb-4 max-w-36">

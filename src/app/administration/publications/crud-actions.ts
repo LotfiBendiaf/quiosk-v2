@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { Prisma } from '@/generated/prisma/client';
 import { requireAdmin } from '@/server/authorization';
+import { validateMedia } from '@/server/media-ownership';
 import { getDb } from '@/server/db';
 import { priceToMinor, isTrustedCover } from '@/server/publication-input';
 
@@ -92,6 +93,11 @@ async function savePublicationInner(
   const categories = [...new Set(v.categoryIds)];
   const db = getDb();
   try {
+    await validateMedia(actor.id, {
+      coverAssetId: v.coverAssetId,
+      documentAssetId: v.documentAssetId,
+      previewAssetId: v.previewAssetId,
+    });
     const result = await db.$transaction(
       async (tx) => {
         const [authorCount, categoryCount, publisher] = await Promise.all([
@@ -191,9 +197,9 @@ async function savePublicationInner(
           language: v.language,
           attribution: v.attribution || null,
           coverImage: v.coverImage,
-          ...(v.coverAssetId ? {coverAssetId:v.coverAssetId}:{}),
-          ...(v.documentAssetId ? {documentAssetId:v.documentAssetId}:{}),
-          ...(v.previewAssetId ? {previewAssetId:v.previewAssetId}:{}),
+          ...(v.coverAssetId ? { coverAssetId: v.coverAssetId } : {}),
+          ...(v.documentAssetId ? { documentAssetId: v.documentAssetId } : {}),
+          ...(v.previewAssetId ? { previewAssetId: v.previewAssetId } : {}),
           accessClass: v.type === 'BOOK' ? v.accessClass : 'FREE',
           priceMinor:
             v.type === 'BOOK' && v.accessClass === 'PAID'
