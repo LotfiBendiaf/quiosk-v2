@@ -8,7 +8,6 @@ import {
   EditorialHeading,
   Eyebrow,
   PublicationCover,
-  StatusBadge,
 } from '@/components/shared/design';
 import { PublicationCard } from '@/components/catalog/cards';
 import { formatCurrency } from '@/data/catalog';
@@ -75,7 +74,7 @@ export default async function Page({
           </Eyebrow>
           <EditorialHeading className="mt-5">{p.title}</EditorialHeading>
           <p className="mt-6 text-lg text-rose">
-            {p.author?.name ?? p.publisher?.name ?? 'Édition de démonstration'}
+            {p.author?.name ?? p.publisher?.name ?? 'Quiosk'}
           </p>
           <p className="mt-8 max-w-xl leading-relaxed">{p.description}</p>
           <dl className="mt-8 grid grid-cols-2 gap-5 border-y border-wine py-6 text-sm">
@@ -97,13 +96,12 @@ export default async function Page({
                 {p.type !== 'livre'
                   ? 'Prix défini pour chaque numéro'
                   : p.priceMinor
-                    ? `${formatCurrency(p.priceMinor)} · indicatif`
-                    : 'Accès gratuit envisagé'}
+                    ? formatCurrency(p.priceMinor)
+                    : 'Consulter les éditions'}
               </dd>
             </div>
           </dl>
           <div className="mt-8">
-            <StatusBadge>Publication de démonstration</StatusBadge>
             {user ? (
               <form action={toggleFavorite} className="mt-5">
                 <input type="hidden" name="slug" value={p.slug} />
@@ -122,7 +120,24 @@ export default async function Page({
                 pour enregistrer ce titre.
               </p>
             )}
-            <div className="mt-5 flex gap-4">{p.type==='livre'&&<><Link className="underline" href={`/lire/${p.id}?preview=1`}>Lire l’extrait</Link><Link className="underline" href={`/lire/${p.id}`}>Lire</Link>{!!p.priceMinor&&<form action={createOrder}><input type="hidden" name="publicationId" value={p.id}/><button className="underline">Commander</button></form>}</>}</div>
+            <div className="mt-5 flex gap-4">
+              {p.type === 'livre' && (
+                <>
+                  <Link className="underline" href={`/lire/${p.id}?preview=1`}>
+                    Lire l’extrait
+                  </Link>
+                  <Link className="underline" href={`/lire/${p.id}`}>
+                    Lire
+                  </Link>
+                  {!!p.priceMinor && (
+                    <form action={createOrder}>
+                      <input type="hidden" name="publicationId" value={p.id} />
+                      <button className="underline">Commander</button>
+                    </form>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

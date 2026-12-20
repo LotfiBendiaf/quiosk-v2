@@ -12,7 +12,7 @@ import { PublicationCard } from '@/components/catalog/cards';
 import { listPublications } from '@/server/catalog';
 export const metadata = {
   title: 'Le Comptoir',
-  description: 'Livres et magazines du catalogue de démonstration Quiosk.',
+  description: 'Livres et magazines du Comptoir Quiosk.',
 };
 export default async function Page({
   searchParams,
@@ -36,13 +36,12 @@ export default async function Page({
   ];
   return (
     <Container className="py-16 sm:py-24">
-      <Eyebrow>Livres & magazines · Catalogue de démonstration</Eyebrow>
+      <Eyebrow>Livres et magazines · À l’unité</Eyebrow>
       <EditorialHeading className="mt-6">
         Le <em className="text-champagne">Comptoir.</em>
       </EditorialHeading>
       <p className="mt-6 text-rose">
-        Parcourez les titres ; prix indicatifs, extraits et achat indisponibles
-        pour le moment.
+        Découvrez les livres et les éditions disponibles à l’unité.
       </p>
       <Form
         action="/comptoir"

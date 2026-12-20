@@ -24,10 +24,7 @@ export function Container({
 }) {
   return (
     <div
-      className={cn(
-        'mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12',
-        className,
-      )}
+      className={cn('mx-auto w-full max-w-[1240px] px-5 sm:px-6', className)}
     >
       {children}
     </div>
@@ -50,7 +47,7 @@ export function EditorialHeading({
   return (
     <h1
       className={cn(
-        'font-serif text-[clamp(3.25rem,7vw,7rem)] leading-[.95] font-medium',
+        'font-serif text-[clamp(2.5rem,5vw,3.75rem)] leading-[.95] font-medium',
         className,
       )}
     >
@@ -85,7 +82,7 @@ export function PrimaryButton({
   children: ReactNode;
 }) {
   return (
-    <Link className={buttonVariants()} href={href}>
+    <Link className={buttonVariants({ variant: 'editorial' })} href={href}>
       {children}
     </Link>
   );
