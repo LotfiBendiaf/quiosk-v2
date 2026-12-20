@@ -54,6 +54,10 @@ model User {
   authorProfile AuthorProfile?
   favorites Favorite[]
   auditLogs AuditLog[]
+  orders PurchaseOrder[]
+  entitlements ReadingEntitlement[]
+  subscriptions PassSubscription[]
+  progress ReadingProgress[]
   @@index([role, accountStatus])
 }
 model Session {
@@ -109,6 +113,8 @@ model AuthorProfile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   publications PublicationAuthor[]
+  imageAssetId String? @unique
+  imageAsset MediaAsset? @relation("AuthorImageAsset", fields: [imageAssetId], references: [id])
   @@index([approvalStatus, createdAt])
 }
 model Publisher {
@@ -149,6 +155,15 @@ model Publication {
   categories PublicationCategory[]
   issues PublicationIssue[]
   favorites Favorite[]
+  orders PurchaseOrder[]
+  entitlements ReadingEntitlement[]
+  progress ReadingProgress[]
+  coverAssetId String? @unique
+  coverAsset MediaAsset? @relation("PublicationCoverAsset", fields: [coverAssetId], references: [id])
+  documentAssetId String? @unique
+  documentAsset MediaAsset? @relation("PublicationDocument", fields: [documentAssetId], references: [id])
+  previewAssetId String? @unique
+  previewAsset MediaAsset? @relation("PublicationPreview", fields: [previewAssetId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([status, type, publishedAt])
@@ -187,6 +202,14 @@ model PublicationIssue {
   publishedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  orders PurchaseOrder[]
+  entitlements ReadingEntitlement[]
+  coverAssetId String? @unique
+  coverAsset MediaAsset? @relation("IssueCoverAsset", fields: [coverAssetId], references: [id])
+  documentAssetId String? @unique
+  documentAsset MediaAsset? @relation("IssueDocument", fields: [documentAssetId], references: [id])
+  previewAssetId String? @unique
+  previewAsset MediaAsset? @relation("IssuePreview", fields: [previewAssetId], references: [id])
   @@unique([publicationId, issueNumber])
   @@unique([publicationId, slug])
   @@index([publicationId, editionDate])
@@ -214,4 +237,83 @@ model AuditLog {
   createdAt DateTime @default(now())
   @@index([entityType, entityId, createdAt])
   @@index([actorId, createdAt])
+}
+
+enum OrderStatus {
+ PENDING
+ CONFIRMED
+ CANCELLED
+}
+enum PassPlan {
+ DECOUVERTE
+ ILLIMITE
+}
+model MediaAsset {
+  id String @id @default(cuid())
+  publicId String @unique
+  resourceType String
+  deliveryType String
+  format String?
+  createdAt DateTime @default(now())
+  publicationCover Publication? @relation("PublicationCoverAsset")
+  publicationDocument Publication? @relation("PublicationDocument")
+  publicationPreview Publication? @relation("PublicationPreview")
+  issueCover PublicationIssue? @relation("IssueCoverAsset")
+  issueDocument PublicationIssue? @relation("IssueDocument")
+  issuePreview PublicationIssue? @relation("IssuePreview")
+  authorImage AuthorProfile? @relation("AuthorImageAsset")
+}
+model PurchaseOrder {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  publicationId String?
+  publication Publication? @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  issueId String?
+  issue PublicationIssue? @relation(fields: [issueId], references: [id], onDelete: Restrict)
+  plan PassPlan?
+  amountMinor Int
+  status OrderStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  confirmedAt DateTime?
+  confirmedById String?
+  entitlement ReadingEntitlement?
+  subscription PassSubscription?
+  @@index([userId, createdAt])
+}
+model ReadingEntitlement {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  publicationId String?
+  publication Publication? @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  issueId String?
+  issue PublicationIssue? @relation(fields: [issueId], references: [id], onDelete: Restrict)
+  orderId String @unique
+  order PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  @@index([userId, publicationId, issueId])
+}
+model PassSubscription {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  orderId String @unique
+  order PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  plan PassPlan
+  startsAt DateTime @default(now())
+  expiresAt DateTime
+  @@index([userId, expiresAt])
+}
+model ReadingProgress {
+  userId String
+  publicationId String
+  issueId String @default("")
+  page Int @default(1)
+  bookmarkPages Int[] @default([])
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Restrict)
+  @@id([userId, publicationId, issueId])
+  @@index([updatedAt])
 }

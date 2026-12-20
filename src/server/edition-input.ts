@@ -18,6 +18,9 @@ export const editionSchema = z
       .string()
       .trim()
       .refine(isTrustedCover, 'Couverture non approuvée.'),
+    coverAssetId: z.string().optional(),
+    documentAssetId: z.string().optional(),
+    previewAssetId: z.string().optional(),
     accessClass: z.enum(['FREE', 'PAID']),
     priceDzd: z
       .string()

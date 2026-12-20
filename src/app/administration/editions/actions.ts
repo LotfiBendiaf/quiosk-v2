@@ -111,6 +111,9 @@ export async function saveEdition(
           editionDate: new Date(`${v.editionDate}T12:00:00.000Z`),
           description: v.description || null,
           coverImage: v.coverImage || null,
+          ...(v.coverAssetId ? {coverAssetId:v.coverAssetId}:{}),
+          ...(v.documentAssetId ? {documentAssetId:v.documentAssetId}:{}),
+          ...(v.previewAssetId ? {previewAssetId:v.previewAssetId}:{}),
           accessClass: v.accessClass,
           priceMinor:
             v.accessClass === 'PAID' ? priceToMinor(v.priceDzd) : null,

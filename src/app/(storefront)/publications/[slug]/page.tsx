@@ -1,3 +1,4 @@
+import { createOrder } from '@/app/(storefront)/commande/actions';
 import { Button } from '@/components/ui/button';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -121,12 +122,7 @@ export default async function Page({
                 pour enregistrer ce titre.
               </p>
             )}
-            <p className="mt-5 text-sm text-rose">
-              {p.type === 'presse'
-                ? 'Lecture gratuite'
-                : 'Lecture d’extrait et achat'}{' '}
-              prochainement disponible. Aucun accès ni paiement n’est actif.
-            </p>
+            <div className="mt-5 flex gap-4">{p.type==='livre'&&<><Link className="underline" href={`/lire/${p.id}?preview=1`}>Lire l’extrait</Link><Link className="underline" href={`/lire/${p.id}`}>Lire</Link>{!!p.priceMinor&&<form action={createOrder}><input type="hidden" name="publicationId" value={p.id}/><button className="underline">Commander</button></form>}</>}</div>
           </div>
         </div>
       </div>

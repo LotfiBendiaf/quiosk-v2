@@ -1,4 +1,5 @@
 'use client';
+import { MediaUpload } from '@/components/media-upload';
 import { PublicationCover } from '@/components/shared/design';
 import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
@@ -159,6 +160,9 @@ export function EditionForm({
                 onChange={(e) => setCover(e.target.value)}
               />
             </Field>
+            <MediaUpload kind="cover" name="coverAssetId" onUrl={setCover} />
+            <MediaUpload kind="document" name="documentAssetId" />
+            <MediaUpload kind="preview" name="previewAssetId" />
             {cover && (
               <div className="w-24">
                 <PublicationCover

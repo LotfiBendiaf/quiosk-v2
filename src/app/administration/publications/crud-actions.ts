@@ -35,6 +35,9 @@ const schema = z
       .refine((value) => priceToMinor(value) !== null, 'Prix DZD invalide.'),
     currency: z.literal('DZD'),
     publisherId: z.string(),
+    coverAssetId: z.string().optional(),
+    documentAssetId: z.string().optional(),
+    previewAssetId: z.string().optional(),
     authorIds: z.array(z.string().min(1).max(128)),
     categoryIds: z.array(z.string().min(1).max(128)),
   })
@@ -188,6 +191,9 @@ async function savePublicationInner(
           language: v.language,
           attribution: v.attribution || null,
           coverImage: v.coverImage,
+          ...(v.coverAssetId ? {coverAssetId:v.coverAssetId}:{}),
+          ...(v.documentAssetId ? {documentAssetId:v.documentAssetId}:{}),
+          ...(v.previewAssetId ? {previewAssetId:v.previewAssetId}:{}),
           accessClass: v.type === 'BOOK' ? v.accessClass : 'FREE',
           priceMinor:
             v.type === 'BOOK' && v.accessClass === 'PAID'
