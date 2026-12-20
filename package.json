@@ -10,6 +10,7 @@
     "typecheck": "prisma generate && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "db": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate dev",

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 export const catalogue = [
   ...['Journal du Jour','Édition Régionale','Flash Sport','Éco du Matin','Culture Express','Santé Pratique'].map((title,i)=>({title,type:'PRESS',category:['Actualités','Régions','Sport','Économie','Culture','Santé'][i],free:true,issues:1})),
   ...[['Les Rues d’Alger',1200],['Mémoire de la Méditerranée',2500],['Le Voyage de Yasmine',900],['Nuits d’Oran',1500],['Les Jardins du Silence',1800],['Au-delà des dunes',1100]].map(([title,price])=>({title,type:'BOOK',category:'Littérature',price,issues:0})),
-  ...[['Culture et Société',600,'Culture'],['Éco Maghreb',800,'Économie'],['Sciences Aujourd’hui',700,'Sciences']].map(([title,price,category])=>({title,type:'MAGAZINE',category,price,issues:2})),
+  ...[['Culture et Société',600,'Culture'],['Éco Maghreb',800,'Économie'],['Sciences Aujourd’hui',700,'Sciences']].map(([title,price,category],index)=>({title,type:'MAGAZINE',category,price,free:index===0,issues:2})),
 ];
 export const slug = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const xml = (s) => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
