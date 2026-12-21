@@ -1,3 +1,5 @@
+import { fr } from '@/lib/i18n/fr';
+import { PublicationStatusBadge } from '@/components/administration/status-badges';
 import { PublicationCover } from '@/components/shared/design';
 import Form from 'next/form';
 import Link from 'next/link';
@@ -5,7 +7,6 @@ import { z } from 'zod';
 import { requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -39,12 +40,7 @@ const query = z.object({
   sort: z.enum(['recent', 'ancien', 'date', 'numero']).default('recent'),
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });
-const labels = {
-  DRAFT: 'Brouillon',
-  IN_REVIEW: 'En révision',
-  PUBLISHED: 'Publié',
-  ARCHIVED: 'Archivé',
-};
+const labels = fr.publicationStatus;
 export default async function Page({
   searchParams,
 }: {
@@ -226,7 +222,7 @@ export default async function Page({
                     : (i.priceMinor / 100).toLocaleString('fr-DZ')}
                 </TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{labels[i.status]}</Badge>
+                  <PublicationStatusBadge value={i.status} />
                 </TableCell>
                 <TableCell>{i.updatedAt.toLocaleDateString('fr-DZ')}</TableCell>
                 <TableCell>

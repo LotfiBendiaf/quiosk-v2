@@ -1,3 +1,4 @@
+import { fr, businessDate } from '@/lib/i18n/fr';
 import Link from 'next/link';
 import { Container } from '@/components/shared/design';
 import { Button } from '@/components/ui/button';
@@ -48,7 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       <p className="mb-0 mt-1 font-serif text-xl italic text-champagne">Reprenez là où vous vous êtes arrêté.</p>
     </header>
     <div className="grid min-w-0 grid-cols-1 gap-[18px] min-[861px]:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-      <SalonLibrary items={eligible} authenticated={!!user} selectedId={selectedId} selectedIssue={selectedIssue} selectedPreview={preview} pass={subscriptions[0] ? `${subscriptions[0].plan} · actif jusqu’au ${subscriptions[0].expiresAt.toLocaleDateString('fr-DZ')}` : undefined} />
+      <SalonLibrary items={eligible} authenticated={!!user} selectedId={selectedId} selectedIssue={selectedIssue} selectedPreview={preview} pass={subscriptions[0] ? `${fr.passPlan[subscriptions[0].plan]} · actif jusqu’au ${businessDate(subscriptions[0].expiresAt)}` : undefined} />
       <div className="min-w-0">
         {selectedPublication && selectedId ? <Reader key={`${selectedId}:${selectedIssue}:${preview}`} embedded id={selectedId} issueId={selectedIssue} preview={preview} initial={selectedProgress?.page || 1} initialBookmarks={selectedProgress?.bookmarkPages || []} authenticated={!!user} title={selectedPublication.title} favoriteSlug={user ? selectedPublication.slug : undefined} favorite={!!(user && await db.favorite.findUnique({ where: { userId_publicationId: { userId: user.id, publicationId: selectedId } } }))} /> : <div className="flex min-h-[360px] flex-col items-start justify-center rounded-[20px] border border-wine bg-burgundy p-8"><h2 className="font-serif text-3xl">Votre prochaine lecture vous attend.</h2><p className="mt-3 text-rose">{selectedId ? 'Cette lecture n’est plus disponible avec vos accès actuels.' : 'Explorez les publications disponibles pour commencer.'}</p><Button asChild className="mt-5"><Link href="/comptoir">Découvrir Le Comptoir</Link></Button></div>}
       </div>

@@ -1,3 +1,4 @@
+import { fr } from '@/lib/i18n/fr';
 import { PublicationCover } from '@/components/shared/design';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/authorization';
@@ -17,7 +18,7 @@ export default async function Page({
   return (
     <article className="mx-auto max-w-3xl space-y-6">
       <p className="text-sm text-muted-foreground">
-        Aperçu privé · {issue.status}
+        Aperçu privé · {fr.publicationStatus[issue.status]}
       </p>
       <h1 className="font-serif text-4xl">
         {issue.publication.title} — {issue.editionLabel || issue.issueNumber}

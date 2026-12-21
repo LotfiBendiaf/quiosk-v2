@@ -1,3 +1,6 @@
+import { businessDate } from '@/lib/i18n/fr';
+import { AuthorApprovalBadge } from '@/components/administration/status-badges';
+import { AdminDataTable, AdminTablePagination } from '@/components/administration/admin-table';
 import Form from 'next/form';
 import Link from 'next/link';
 import { z } from 'zod';
@@ -26,11 +29,6 @@ const query = z.object({
   status: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
   page: z.coerce.number().int().min(1).max(10000).default(1),
 });
-const approvalLabel = {
-  PENDING: 'En attente',
-  APPROVED: 'Approuvé',
-  REJECTED: 'Refusé',
-};
 export default async function Page({
   searchParams,
 }: {
@@ -102,7 +100,7 @@ export default async function Page({
         <Button type="submit">Filtrer</Button>
       </Form>
       {authors.length ? (
-        <div className="overflow-x-auto">
+        <AdminDataTable>
           <Table>
             <TableHeader>
               <TableRow>
@@ -129,19 +127,19 @@ export default async function Page({
                     {author.user.name}
                     <small className="block">{author.user.email}</small>
                   </TableCell>
-                  <TableCell>{approvalLabel[author.approvalStatus]}</TableCell>
+                  <TableCell><AuthorApprovalBadge value={author.approvalStatus} /></TableCell>
                   <TableCell>
-                    {author.createdAt.toLocaleDateString('fr-FR')}
+                    {businessDate(author.createdAt)}
                   </TableCell>
                   <TableCell>{author._count.publications}</TableCell>
                   <TableCell>
-                    {author.reviewedAt?.toLocaleDateString('fr-FR') ?? '—'}
+                    {author.reviewedAt ? businessDate(author.reviewedAt) : '—'}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </AdminDataTable>
       ) : (
         <Empty>
           <EmptyHeader>
@@ -152,13 +150,7 @@ export default async function Page({
           </EmptyHeader>
         </Empty>
       )}
-      <nav aria-label="Pagination" className="flex gap-4">
-        {page > 1 && <Link href={url(page - 1)}>Précédent</Link>}
-        <span>
-          Page {page} sur {Math.max(1, Math.ceil(total / 20))}
-        </span>
-        {page * 20 < total && <Link href={url(page + 1)}>Suivant</Link>}
-      </nav>
+      <AdminTablePagination page={page} total={total} href={url} />
     </div>
   );
 }

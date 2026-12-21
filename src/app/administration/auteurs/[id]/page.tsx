@@ -1,3 +1,4 @@
+import { fr } from '@/lib/i18n/fr';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/server/authorization';
@@ -108,7 +109,7 @@ export default async function Page({
                 >
                   {publication.title}
                 </Link>{' '}
-                — {publication.status}
+                — {fr.publicationStatus[publication.status]}
               </li>
             ))}
           </ul>

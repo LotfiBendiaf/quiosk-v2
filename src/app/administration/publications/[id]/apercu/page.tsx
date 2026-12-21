@@ -1,3 +1,4 @@
+import { fr } from '@/lib/i18n/fr';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -23,7 +24,7 @@ export default async function Page({
   return (
     <article className="mx-auto max-w-3xl space-y-6">
       <p className="rounded border border-border p-3 text-sm">
-        Aperçu privé réservé à l’administration · {publication.status}
+        Aperçu privé réservé à l’administration · {fr.publicationStatus[publication.status]}
       </p>
       <h1 className="font-serif text-4xl">{publication.title}</h1>
       {publication.subtitle && (

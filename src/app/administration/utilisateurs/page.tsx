@@ -1,3 +1,6 @@
+import { businessDate } from '@/lib/i18n/fr';
+import { UserRoleBadge, EmailVerificationBadge, AccountStatusBadge, AuthorApprovalBadge } from '@/components/administration/status-badges';
+import { AdminDataTable, AdminTablePagination } from '@/components/administration/admin-table';
 import Form from 'next/form';
 import Link from 'next/link';
 import { z } from 'zod';
@@ -6,7 +9,6 @@ import { getDb } from '@/server/db';
 import { Prisma } from '@/generated/prisma/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Table,
   TableBody,
@@ -79,16 +81,6 @@ export default async function Page({
   });
   const url = (n: number) =>
     `/administration/utilisateurs?${new URLSearchParams({ q: v.q, role: v.role ?? '', status: v.status ?? '', verified: v.verified ?? '', sort: v.sort, page: String(n) })}`;
-  const roleLabel = {
-    READER: 'Lecteur',
-    AUTHOR: 'Auteur',
-    ADMIN: 'Administrateur',
-  };
-  const approvalLabel = {
-    PENDING: 'En attente',
-    APPROVED: 'Approuvé',
-    REJECTED: 'Refusé',
-  };
   return (
     <div className="space-y-6">
       <h1 className="font-serif text-4xl">Utilisateurs</h1>
@@ -148,7 +140,7 @@ export default async function Page({
         <Button type="submit">Filtrer</Button>
       </Form>
       {users.length ? (
-        <div className="overflow-x-auto">
+        <AdminDataTable>
           <Table>
             <TableHeader>
               <TableRow>
@@ -179,34 +171,26 @@ export default async function Page({
                       </span>
                     </Link>
                   </TableCell>
-                  <TableCell>{roleLabel[user.role]}</TableCell>
+                  <TableCell><UserRoleBadge value={user.role} /></TableCell>
                   <TableCell>
-                    {user.emailVerified ? 'Vérifié' : 'Non vérifié'}
+                    <EmailVerificationBadge value={user.emailVerified} />
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        user.accountStatus === 'ACTIVE'
-                          ? 'default'
-                          : 'destructive'
-                      }
-                    >
-                      {user.accountStatus === 'ACTIVE' ? 'Actif' : 'Suspendu'}
-                    </Badge>
+                    <AccountStatusBadge value={user.accountStatus} />
                   </TableCell>
                   <TableCell>
                     {user.authorProfile
-                      ? approvalLabel[user.authorProfile.approvalStatus]
+                      ? <AuthorApprovalBadge value={user.authorProfile.approvalStatus} />
                       : '—'}
                   </TableCell>
                   <TableCell>
-                    {user.createdAt.toLocaleDateString('fr-FR')}
+                    {businessDate(user.createdAt)}
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </div>
+        </AdminDataTable>
       ) : (
         <Empty>
           <EmptyHeader>
@@ -217,13 +201,7 @@ export default async function Page({
           </EmptyHeader>
         </Empty>
       )}
-      <nav aria-label="Pagination" className="flex gap-4">
-        {page > 1 && <Link href={url(page - 1)}>Précédent</Link>}
-        <span>
-          Page {page} sur {Math.max(1, Math.ceil(total / 20))}
-        </span>
-        {page * 20 < total && <Link href={url(page + 1)}>Suivant</Link>}
-      </nav>
+      <AdminTablePagination page={page} total={total} href={url} />
     </div>
   );
 }

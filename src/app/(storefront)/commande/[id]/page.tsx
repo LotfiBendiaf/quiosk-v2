@@ -1,3 +1,4 @@
+import { amountDA, fr } from '@/lib/i18n/fr';
 import { requireAuth } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { simulateUatPayment } from './uat-action';
@@ -17,8 +18,8 @@ export default async function Page({
     <main className="mx-auto max-w-2xl p-10">
       <h1 className="font-serif text-4xl">Commande {order.id}</h1>
       <p>
-        {order.publication?.title || order.plan} ·{' '}
-        {(order.amountMinor / 100).toLocaleString('fr-DZ')} DZD
+        {order.publication?.title || (order.plan ? fr.passPlan[order.plan] : "—")} ·{' '}
+        {amountDA(order.amountMinor)}
       </p>
       <p>
         Statut :{' '}

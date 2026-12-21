@@ -1,3 +1,4 @@
+import { fr, amountDA, businessDate } from '@/lib/i18n/fr';
 import Link from 'next/link';
 import { requireAuthor } from '@/server/authorization';
 import { getDb } from '@/server/db';
@@ -5,7 +6,7 @@ import { buttonVariants } from '@/components/ui/button';
 
 function periodStart(days: number) { return new Date(Date.now() - days * 86400000); }
 function monthStart() { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); }
-const labels = { DRAFT: 'Brouillon', IN_REVIEW: 'En révision', PUBLISHED: 'Publié', ARCHIVED: 'Archivé' };
+const labels = fr.publicationStatus;
 export default async function Page({ searchParams }: { searchParams: Promise<{ jours?: string }> }) {
   const user = await requireAuthor();
   const db = getDb();
@@ -30,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   const kpis = [
     ['Ventes ce mois', String(sales.filter(o => o.confirmedAt && o.confirmedAt >= monthStart()).length)],
     ['Lectures suivies', String(reads)],
-    ['Revenus générés', `${(revenue / 100).toLocaleString('fr-DZ')} DZD`],
+    ['Revenus générés', amountDA(revenue)],
     ['Publications publiées', String(publications.filter(p => p.status === 'PUBLISHED').length)],
     ['Publications en révision', String(publications.filter(p => p.status === 'IN_REVIEW').length)],
   ];
@@ -41,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
     <p className="mt-2 text-xs text-muted-foreground">Revenus bruts des ventes confirmées sur {days} jours, pas un montant payable à l’auteur. Les lectures suivies représentent les profils ayant ouvert un titre, sans historique périodique fiable.</p>
     <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(300px,1fr)_minmax(0,1.5fr)]">
       <section className="rounded-[20px] border border-border bg-card p-5"><h2 className="font-serif text-3xl">Publier un titre</h2><p className="mt-2 text-sm">Préparez votre dossier et transmettez-le à l’équipe éditoriale. Aucun titre n’est publié automatiquement.</p><Link href="/auteur/soumettre" className={`${buttonVariants()} mt-5`}>Préparer une publication</Link></section>
-      <section className="min-w-0 rounded-[20px] border border-border bg-card p-5"><h2 className="font-serif text-3xl">Mes publications</h2><div className="mt-4 overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead><tr><th>Titre</th><th>Type</th><th>Statut</th><th>Lectures</th><th>Ventes</th><th>Revenus bruts</th><th>Mise à jour</th></tr></thead><tbody>{publications.map(p => { const orders = [...p.orders, ...p.issues.flatMap(i => i.orders)].filter(o => o.confirmedAt && o.confirmedAt >= selectedSince); return <tr key={p.id} className="border-t border-border"><td className="py-3">{p.title}</td><td>{p.type}</td><td>{labels[p.status]}</td><td>{p.progress.length}</td><td>{orders.length}</td><td>{(orders.reduce((s,o) => s + o.amountMinor,0)/100).toLocaleString('fr-DZ')} DZD</td><td>{p.updatedAt.toLocaleDateString('fr-DZ')}</td></tr>; })}</tbody></table>{publications.length === 0 && <p className="py-4">Aucune publication pour le moment.</p>}</div></section>
+      <section className="min-w-0 rounded-[20px] border border-border bg-card p-5"><h2 className="font-serif text-3xl">Mes publications</h2><div className="mt-4 overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead><tr><th>Titre</th><th>Type</th><th>Statut</th><th>Lectures</th><th>Ventes</th><th>Revenus bruts</th><th>Mise à jour</th></tr></thead><tbody>{publications.map(p => { const orders = [...p.orders, ...p.issues.flatMap(i => i.orders)].filter(o => o.confirmedAt && o.confirmedAt >= selectedSince); return <tr key={p.id} className="border-t border-border"><td className="py-3">{p.title}</td><td>{fr.publicationType[p.type]}</td><td>{labels[p.status]}</td><td>{p.progress.length}</td><td>{orders.length}</td><td>{amountDA(orders.reduce((s,o) => s + o.amountMinor,0))}</td><td>{businessDate(p.updatedAt)}</td></tr>; })}</tbody></table>{publications.length === 0 && <p className="py-4">Aucune publication pour le moment.</p>}</div></section>
     </div>
   </main>;
 }

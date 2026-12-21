@@ -1,43 +1,31 @@
+import Form from 'next/form';
+import { z } from 'zod';
 import { requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { confirmOrder } from '@/app/(storefront)/commande/actions';
-export default async function Page() {
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { AdminDataTable, AdminPageHeader, AdminTableEmptyState, AdminTablePagination } from '@/components/administration/admin-table';
+import { Badge } from '@/components/ui/badge';
+import { OrderStatusBadge } from '@/components/administration/status-badges';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { amountDA, businessDate, fr } from '@/lib/i18n/fr';
+
+const query = z.object({ q: z.string().max(100).default(''), status: z.enum(['PENDING', 'CONFIRMED', 'CANCELLED']).optional(), type: z.enum(['PUBLICATION', 'EDITION', 'PASS']).optional(), page: z.coerce.number().int().min(1).catch(1) });
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireAdmin();
-  const orders = await getDb().purchaseOrder.findMany({
-    take: 100,
-    orderBy: { createdAt: 'desc' },
-    include: { user: true, publication: true },
-  });
-  return (
-    <main className="p-8">
-      <h1 className="font-serif text-4xl">Commandes</h1>
-      <ul className="mt-8 space-y-4">
-        {orders.map((o) => (
-          <li key={o.id} className="rounded border p-4">
-            <p>
-              {o.user.email} · {o.publication?.title || o.plan} ·{' '}
-              {(o.amountMinor / 100).toLocaleString('fr-DZ')} DZD · {o.status}
-            </p>
-            {o.status === 'PENDING' && (
-              <form action={confirmOrder}>
-                <input type="hidden" name="id" value={o.id} />
-                <label>
-                  Référence externe ou note de vérification{' '}
-                  <input
-                    name="verification"
-                    required
-                    minLength={8}
-                    className="border p-2"
-                  />
-                </label>
-                <button className="underline">
-                  Confirmer le paiement vérifié
-                </button>
-              </form>
-            )}
-          </li>
-        ))}
-      </ul>
-    </main>
-  );
+  const raw = await searchParams;
+  const parsed = query.safeParse({ q: raw.q || '', status: raw.status || undefined, type: raw.type || undefined, page: raw.page || 1 });
+  const { q, status, type, page } = parsed.success ? parsed.data : { q: '', status: undefined, type: undefined, page: 1 };
+  const where = { ...(status ? { status } : {}), ...(type === 'PASS' ? { plan: { not: null } } : type === 'PUBLICATION' ? { publicationId: { not: null } } : type === 'EDITION' ? { issueId: { not: null } } : {}), ...(q ? { OR: [{ id: { contains: q, mode: 'insensitive' as const } }, { user: { email: { contains: q, mode: 'insensitive' as const } } }, { publication: { title: { contains: q, mode: 'insensitive' as const } } }] } : {}) };
+  const db = getDb();
+  const total = await db.purchaseOrder.count({ where });
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(total / 20)));
+  const orders = await db.purchaseOrder.findMany({ where, skip: (currentPage - 1) * 20, take: 20, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], include: { user: { select: { name: true, email: true } }, publication: { select: { title: true } }, issue: { select: { issueNumber: true, publication: { select: { title: true } } } } } });
+  const href = (n: number) => `/administration/commandes?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), ...(type ? { type } : {}), page: String(n) })}`;
+  return <main className="space-y-6"><AdminPageHeader title="Commandes" description="Suivi des achats et confirmations vérifiées" count={total} />
+    <Form action="/administration/commandes" className="flex flex-wrap items-end gap-3"><label className="grid min-w-48 flex-1 gap-1 text-sm">Rechercher<Input name="q" defaultValue={q} placeholder="Référence, client ou titre" /></label><label className="grid gap-1 text-sm">Statut<select name="status" defaultValue={status || ''} className="h-9 rounded-md border border-wine bg-burgundy px-3"><option value="">Tous</option>{(['PENDING','CONFIRMED','CANCELLED'] as const).map(s => <option key={s} value={s}>{fr.orderStatus[s]}</option>)}</select></label><label className="grid gap-1 text-sm">Type<select name="type" defaultValue={type || ''} className="h-9 rounded-md border border-wine bg-burgundy px-3"><option value="">Tous</option><option value="PUBLICATION">Publication</option><option value="EDITION">Édition</option><option value="PASS">Pass</option></select></label><Button type="submit">Filtrer</Button><Button asChild variant="outline"><a href="/administration/commandes">Réinitialiser</a></Button></Form>
+    {orders.length ? <AdminDataTable><Table><TableHeader><TableRow><TableHead>Référence</TableHead><TableHead>Client</TableHead><TableHead>Publication ou Pass</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Montant</TableHead><TableHead>Statut</TableHead><TableHead>Création</TableHead><TableHead>Confirmation</TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>{orders.map(o => <TableRow key={o.id}><TableCell className="font-medium break-all">{o.id}</TableCell><TableCell><span className="block">{o.user.name}</span><span className="break-all text-rose">{o.user.email}</span></TableCell><TableCell className="max-w-52 break-words">{o.publication?.title || (o.issue ? `${o.issue.publication.title} · n° ${o.issue.issueNumber}` : null) || (o.plan ? fr.passPlan[o.plan] : '—')}</TableCell><TableCell>{o.plan ? 'Pass' : o.issueId ? 'Édition' : 'Publication'}</TableCell><TableCell className="text-right tabular-nums">{amountDA(o.amountMinor)}</TableCell><TableCell><OrderStatusBadge value={o.status} />{o.paymentVerification?.startsWith('UAT-SIMULATED:') && <Badge variant="information" className="ml-2">Simulation</Badge>}</TableCell><TableCell className="tabular-nums">{businessDate(o.createdAt)}</TableCell><TableCell className="tabular-nums">{o.confirmedAt ? businessDate(o.confirmedAt) : '—'}</TableCell><TableCell>{o.status === 'PENDING' && <AlertDialog><AlertDialogTrigger asChild><Button size="sm" variant="outline">Confirmer</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Confirmer le paiement vérifié</AlertDialogTitle><AlertDialogDescription>Une référence externe ou une note de vérification d’au moins huit caractères est requise. Cette action déclenche l’accès à la lecture.</AlertDialogDescription></AlertDialogHeader><form action={confirmOrder} className="space-y-4"><input type="hidden" name="id" value={o.id} /><label className="grid gap-2 text-sm">Référence de vérification<Input name="verification" required minLength={8} /></label><AlertDialogFooter><AlertDialogCancel type="button">Annuler</AlertDialogCancel><AlertDialogAction type="submit">Confirmer le paiement</AlertDialogAction></AlertDialogFooter></form></AlertDialogContent></AlertDialog>}</TableCell></TableRow>)}</TableBody></Table></AdminDataTable> : <AdminTableEmptyState>Aucune commande pour ces filtres.</AdminTableEmptyState>}
+    <AdminTablePagination page={currentPage} total={total} href={href} /></main>;
 }

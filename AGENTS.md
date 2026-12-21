@@ -62,3 +62,9 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - Réutiliser `--primary-gradient` et `--progress-gradient` de `src/app/globals.css` ; ne pas recopier les couleurs de marque dans les pages.
 - Utiliser `Button`/`buttonVariants` pour les actions, et `ReadingProgress` pour les pourcentages réellement connus. Ne pas calculer de progression sur un total de pages supposé.
 - Préserver les panneaux bordeaux à bordure lie-de-vin, rayon 20 px, et les grilles qui restent lisibles à 320 px.
+
+## Conventions de présentation administrative
+
+- Utiliser `src/components/administration/admin-table.tsx` pour les panneaux et la pagination des listes, avec filtres et tris côté serveur conservés dans l’URL.
+- Utiliser les variantes sémantiques de `Badge` et les badges métier de `src/components/administration/status-badges.tsx` pour les états ; ne jamais présenter un badge comme un bouton.
+- Toute valeur Prisma affichée doit passer par les mappings exhaustifs de `src/lib/i18n/fr.ts`. Conserver les codes anglais en base, dans les URL et les actions. Afficher les dates en `Africa/Algiers` et les montants en DA.
