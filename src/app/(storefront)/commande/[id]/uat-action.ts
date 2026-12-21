@@ -23,7 +23,9 @@ export async function simulateUatPayment(form: FormData) {
     decodeURIComponent(url.pathname.slice(1)) !== process.env.UAT_DB_NAME ||
     process.env.UAT_CONFIRM !==
       `uat:${url.hostname}/${process.env.UAT_DB_NAME}` ||
-    !/uat|test/i.test(`${url.hostname}/${process.env.UAT_DB_NAME}`)
+    process.env.UAT_BRANCH_ID !== 'br-billowing-shape-bdweawp9' ||
+    process.env.UAT_ENDPOINT_ID !== 'ep-fancy-brook-bdrfi3nl' ||
+    url.hostname !== 'ep-fancy-brook-bdrfi3nl-pooler.c-8.us-east-2.aws.neon.tech'
   )
     throw new Error('Cible UAT non vérifiée.');
   const user = await requireAuth();

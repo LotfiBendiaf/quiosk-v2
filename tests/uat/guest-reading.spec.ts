@@ -61,7 +61,7 @@ test('connexion et synchronisation des lectures locales', async ({ page }) => {
   await page.getByRole('button', { name: 'Suivante' }).click();
   await page.goto('/connexion');
   await page.getByLabel('Adresse e-mail').fill(process.env.UAT_READER_EMAIL!);
-  await page.getByLabel('Mot de passe').fill(process.env.UAT_READER_PASSWORD!);
+  await page.locator('input[name="password"]').fill(process.env.UAT_READER_PASSWORD!);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.goto('/salon');
   await page
@@ -109,7 +109,7 @@ test('paiement simulé sur le déploiement UAT autorisé', async ({ page }) => {
   );
   await page.goto('/connexion');
   await page.getByLabel('Adresse e-mail').fill(process.env.UAT_READER_EMAIL!);
-  await page.getByLabel('Mot de passe').fill(process.env.UAT_READER_PASSWORD!);
+  await page.locator('input[name="password"]').fill(process.env.UAT_READER_PASSWORD!);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.goto(`/commande/${process.env.UAT_PENDING_ORDER_ID}`);
   await page.getByRole('button', { name: /Simuler le paiement UAT/ }).click();
@@ -127,7 +127,7 @@ test('un navigateur partagé ne révèle pas la lecture du compte précédent', 
   );
   await page.goto('/connexion');
   await page.getByLabel('Adresse e-mail').fill(process.env.UAT_READER_EMAIL!);
-  await page.getByLabel('Mot de passe').fill(process.env.UAT_READER_PASSWORD!);
+  await page.locator('input[name="password"]').fill(process.env.UAT_READER_PASSWORD!);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await page.goto(`/lire/${publication}?issue=${pressIssue}`);
   await expect(page.getByText(/Page 1 \/ /)).toBeVisible();
