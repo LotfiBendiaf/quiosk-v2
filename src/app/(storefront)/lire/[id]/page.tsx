@@ -1,7 +1,7 @@
 import { getCurrentUser } from '@/server/authorization';
 import { getDb } from '@/server/db';
 import { readingAccess } from '@/server/reading-access';
-import { Reader } from './reader';
+import { Reader } from '@/components/reading/reader';
 export default async function Page({
   params,
   searchParams,
@@ -38,6 +38,8 @@ export default async function Page({
       preview={preview}
       initial={progress?.page || 1}
       authenticated={!!user}
+      title={(await getDb().publication.findUnique({ where: { id }, select: { title: true } }))?.title || 'Lecture'}
+      initialBookmarks={progress?.bookmarkPages || []}
     />
   );
 }

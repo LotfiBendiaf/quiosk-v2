@@ -1,172 +1,58 @@
 import Link from 'next/link';
-import {
-  Container,
-  SectionHeading,
-  EmptyState,
-} from '@/components/shared/design';
+import { Container } from '@/components/shared/design';
+import { Button } from '@/components/ui/button';
+import { Reader } from '@/components/reading/reader';
+import { SalonLibrary, type SalonItem } from '@/components/reading/salon-library';
 import { getCurrentUser } from '@/server/authorization';
 import { getDb } from '@/server/db';
-import { GuestSalon } from '@/components/reading/guest-salon';
+import { readingAccess } from '@/server/reading-access';
+
 export const metadata = { title: 'Mon Salon' };
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ publication?: string; issue?: string; preview?: string }> }) {
+  const query = await searchParams;
   const user = await getCurrentUser();
-  if (!user)
-    return (
-      <Container className="py-20">
-        <SectionHeading
-          eyebrow="Votre espace de lecture"
-          title="Mon Salon"
-          description="Un lieu à vous, pour retrouver vos découvertes."
-        />
-        <div className="mt-8">
-          <GuestSalon />
-        </div>
-        <p className="mt-8">
-          <Link href="/connexion" className="text-champagne underline">
-            Se connecter
-          </Link>{' '}
-          ou{' '}
-          <Link href="/inscription" className="text-champagne underline">
-            créer un compte
-          </Link>
-          .
-        </p>
-      </Container>
-    );
-  const favorites = await getDb().favorite.findMany({
-    where: { userId: user.id, publication: { status: 'PUBLISHED' } },
-    include: { publication: true },
-    orderBy: { createdAt: 'desc' },
-  });
-  const [orders, entitlements, progress, subscriptions] = await Promise.all([
-    getDb().purchaseOrder.findMany({
-      where: { userId: user.id },
-      include: { publication: true },
-      orderBy: { createdAt: 'desc' },
-    }),
-    getDb().readingEntitlement.findMany({
-      where: { userId: user.id },
-      include: { publication: true, issue: true },
-    }),
-    getDb().readingProgress.findMany({
-      where: { userId: user.id },
-      include: { publication: true },
-      orderBy: { updatedAt: 'desc' },
-    }),
-    getDb().passSubscription.findMany({
-      where: { userId: user.id, expiresAt: { gt: new Date() } },
-      orderBy: { expiresAt: 'desc' },
-    }),
-  ]);
-  return (
-    <Container className="py-20">
-      <SectionHeading
-        eyebrow="Votre espace de lecture"
-        title={`Bienvenue, ${user.name}`}
-        description="Vos découvertes, au même endroit."
-      />
-      <nav className="my-8">
-        <Link href="/compte" className="text-champagne underline">
-          Paramètres du compte
-        </Link>
-      </nav>
-      <GuestSalon authenticated />
-      <section className="mt-10">
-        <h2 className="font-serif text-3xl">Ma bibliothèque</h2>
-        {entitlements.length ? (
-          <ul>
-            {entitlements.map((e) => (
-              <li key={e.id}>
-                <Link
-                  href={`/lire/${e.publicationId}${e.issueId ? `?issue=${e.issueId}` : ''}`}
-                  className="underline"
-                >
-                  {e.issue
-                    ? `${e.publication?.title} · ${e.issue.editionLabel || e.issue.issueNumber}`
-                    : e.publication?.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title="Aucun titre acquis"
-            description="Vos achats confirmés apparaîtront ici."
-          />
-        )}
-      </section>
-      <section className="mt-10">
-        <h2 className="font-serif text-3xl">Mes favoris</h2>
-        {favorites.length ? (
-          <ul className="mt-4 space-y-3">
-            {favorites.map((f) => (
-              <li key={f.publicationId}>
-                <Link
-                  href={`/publications/${f.publication.slug}`}
-                  className="text-champagne underline"
-                >
-                  {f.publication.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title="Aucun favori"
-            description="Enregistrez les titres qui vous intéressent."
-          />
-        )}
-      </section>
-      <section className="mt-10">
-        <h2 className="font-serif text-3xl">Mes abonnements</h2>
-        {subscriptions.length ? (
-          <p>
-            {subscriptions[0].plan} · actif jusqu’au{' '}
-            {subscriptions[0].expiresAt.toLocaleDateString('fr-DZ')}
-            {subscriptions[0].plan === 'DECOUVERTE'
-              ? ` · ${20 - (await getDb().passReading.count({ where: { subscriptionId: subscriptions[0].id } }))} lectures restantes`
-              : ''}
-          </p>
-        ) : (
-          <Link href="/pass" className="underline">
-            Découvrir les Pass
-          </Link>
-        )}
-      </section>
-      <section className="mt-10">
-        <h2 className="font-serif text-3xl">Reprendre la lecture</h2>
-        {progress.map((p) => (
-          <p key={p.publicationId}>
-            <Link
-              href={`/lire/${p.publicationId}${p.issueId ? `?issue=${p.issueId}` : ''}`}
-              className="underline"
-            >
-              {p.publication.title} · page {p.page}
-            </Link>
-          </p>
-        ))}
-      </section>
-      <section className="mt-10">
-        <h2 className="font-serif text-3xl">Historique et marque-pages</h2>
-        {progress.map((p) => (
-          <p key={p.publicationId}>
-            {p.publication.title} · dernière lecture{' '}
-            {p.updatedAt.toLocaleDateString('fr-DZ')} · pages marquées :{' '}
-            {p.bookmarkPages.join(', ') || 'aucune'}
-          </p>
-        ))}
-      </section>
-      <section className="mt-10">
-        <h2 className="font-serif text-3xl">Commandes</h2>
-        {orders.map((o) => (
-          <p key={o.id}>
-            <Link className="underline" href={`/commande/${o.id}`}>
-              {o.publication?.title || o.plan} ·{' '}
-              {o.status === 'CONFIRMED' ? 'confirmée' : 'en attente'}
-            </Link>
-          </p>
-        ))}
-      </section>
-    </Container>
-  );
+  const db = getDb();
+  const [entitlements, progress, subscriptions, orders, favorites] = user ? await Promise.all([
+    db.readingEntitlement.findMany({ where: { userId: user.id, publication: { status: 'PUBLISHED' } }, include: { publication: true, issue: true } }),
+    db.readingProgress.findMany({ where: { userId: user.id, publication: { status: 'PUBLISHED' } }, include: { publication: true }, orderBy: { updatedAt: 'desc' } }),
+    db.passSubscription.findMany({ where: { userId: user.id, startsAt: { lte: new Date() }, expiresAt: { gt: new Date() } }, orderBy: { expiresAt: 'desc' } }),
+    db.purchaseOrder.count({ where: { userId: user.id } }),
+    db.favorite.count({ where: { userId: user.id } }),
+  ]) : [[], [], [], 0, 0] as const;
+  const items = new Map<string, SalonItem>();
+  for (const e of entitlements) {
+    if (!e.publication || !e.publicationId) continue;
+    const issueId = e.issueId || '';
+    const key = `${e.publicationId}:${issueId}`;
+    items.set(key, { id: e.publicationId, issueId, preview: false, title: e.publication.title, detail: `${e.publication.type === 'MAGAZINE' ? 'Magazine' : e.publication.type === 'PRESS' ? 'Journal' : 'Livre'}${e.issue ? ` · ${e.issue.editionLabel || e.issue.issueNumber}` : ''}` });
+  }
+  for (const p of progress) {
+    const key = `${p.publicationId}:${p.issueId}`;
+    if (!items.has(key)) items.set(key, { id: p.publicationId, issueId: p.issueId, preview: false, title: p.publication.title, detail: p.publication.type === 'MAGAZINE' ? 'Magazine' : p.publication.type === 'PRESS' ? 'Journal' : 'Livre' });
+    const item = items.get(key)!;
+    item.page = p.page;
+    item.bookmarks = p.bookmarkPages;
+  }
+  const eligible: SalonItem[] = [];
+  for (const item of items.values()) if (!('error' in await readingAccess(item.id, item.issueId, user?.id))) eligible.push(item);
+  const selectedId = query.publication || progress.find(p => eligible.some(i => i.id === p.publicationId && i.issueId === p.issueId))?.publicationId || eligible[0]?.id;
+  const selectedIssue = query.publication ? query.issue || '' : progress.find(p => p.publicationId === selectedId)?.issueId || eligible[0]?.issueId || '';
+  const preview = query.preview === '1';
+  const access = selectedId ? await readingAccess(selectedId, selectedIssue, user?.id, preview) : null;
+  const selectedPublication = selectedId && access && !('error' in access) ? await db.publication.findUnique({ where: { id: selectedId }, select: { title: true, slug: true } }) : null;
+  const selectedProgress = progress.find(p => p.publicationId === selectedId && p.issueId === selectedIssue);
+  return <Container className="max-w-[1240px] py-7 pb-16">
+    <header className="mb-[22px]">
+      <div className="text-[11px] uppercase tracking-[.3em] text-champagne">Livres et magazines · Lecture</div>
+      <h1 className="font-serif text-[clamp(38px,5vw,60px)] font-semibold leading-[1.02]">Mon Salon</h1>
+      <p className="mb-0 mt-1 font-serif text-xl italic text-champagne">Reprenez là où vous vous êtes arrêté.</p>
+    </header>
+    <div className="grid min-w-0 grid-cols-1 gap-[18px] min-[861px]:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+      <SalonLibrary items={eligible} authenticated={!!user} selectedId={selectedId} selectedIssue={selectedIssue} selectedPreview={preview} pass={subscriptions[0] ? `${subscriptions[0].plan} · actif jusqu’au ${subscriptions[0].expiresAt.toLocaleDateString('fr-DZ')}` : undefined} />
+      <div className="min-w-0">
+        {selectedPublication && selectedId ? <Reader key={`${selectedId}:${selectedIssue}:${preview}`} embedded id={selectedId} issueId={selectedIssue} preview={preview} initial={selectedProgress?.page || 1} initialBookmarks={selectedProgress?.bookmarkPages || []} authenticated={!!user} title={selectedPublication.title} favoriteSlug={user ? selectedPublication.slug : undefined} favorite={!!(user && await db.favorite.findUnique({ where: { userId_publicationId: { userId: user.id, publicationId: selectedId } } }))} /> : <div className="flex min-h-[360px] flex-col items-start justify-center rounded-[20px] border border-wine bg-burgundy p-8"><h2 className="font-serif text-3xl">Votre prochaine lecture vous attend.</h2><p className="mt-3 text-rose">{selectedId ? 'Cette lecture n’est plus disponible avec vos accès actuels.' : 'Explorez les publications disponibles pour commencer.'}</p><Button asChild className="mt-5"><Link href="/comptoir">Découvrir Le Comptoir</Link></Button></div>}
+      </div>
+    </div>
+    {user && <nav aria-label="Gestion du compte" className="mt-5 flex flex-wrap items-center gap-4 rounded-[20px] border border-wine bg-burgundy px-6 py-4 text-sm text-rose"><span>Mon compte</span><Link href="/compte" className="text-champagne underline">Paramètres et historique</Link><Link href="/pass" className="text-champagne underline">Mes Pass</Link><span>{favorites} favori(s) · {orders} commande(s)</span></nav>}
+  </Container>;
 }
