@@ -67,7 +67,7 @@ export default async function Page({
         </Link>{' '}
         / {p.title}
       </nav>
-      <div className="grid gap-12 md:grid-cols-[minmax(0,380px)_1fr] lg:gap-20">
+      <div className="grid gap-12 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-20">
         <PublicationCover title={p.title} image={p.image} />
         <div>
           <Eyebrow>

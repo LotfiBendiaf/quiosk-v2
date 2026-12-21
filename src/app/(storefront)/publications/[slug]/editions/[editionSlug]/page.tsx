@@ -40,7 +40,7 @@ export default async function Page({
         <Link href={`/publications/${slug}`}>{issue.publication.title}</Link> /{' '}
         {issue.editionLabel || issue.issueNumber}
       </nav>
-      <div className="grid gap-10 md:grid-cols-[320px_1fr]">
+      <div className="grid gap-10 md:grid-cols-[320px_minmax(0,1fr)]">
         <PublicationCover
           title={issue.editionLabel || issue.issueNumber}
           image={issue.coverImage || issue.publication.coverImage}

@@ -47,7 +47,7 @@ export function EditorialHeading({
   return (
     <h1
       className={cn(
-        'font-serif text-[clamp(2.5rem,5vw,3.75rem)] leading-[.95] font-medium',
+        'font-serif text-[clamp(2.5rem,5vw,3.75rem)] leading-tight font-medium wrap-anywhere',
         className,
       )}
     >
@@ -108,17 +108,17 @@ export function PublicationCover({
   image?: string;
 }) {
   return (
-    <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-xl bg-wine p-8 text-center shadow-xl shadow-ink/30">
+    <div className="relative flex aspect-[3/4] w-full min-w-0 items-center justify-center overflow-hidden rounded-xl bg-wine p-4 text-center shadow-xl shadow-ink/30 sm:p-6">
       {image ? (
         <Image
           src={image}
           alt={`Couverture de ${title}`}
           fill
           sizes="(max-width: 640px) 80vw, 320px"
-          className="object-cover"
+          className="object-contain"
         />
       ) : (
-        <span className="max-w-[12ch] font-serif text-3xl leading-tight text-ivory">
+        <span className="min-w-0 max-w-full font-serif text-[clamp(1.125rem,5vw,1.875rem)] leading-tight wrap-break-word text-ivory">
           {title}
         </span>
       )}

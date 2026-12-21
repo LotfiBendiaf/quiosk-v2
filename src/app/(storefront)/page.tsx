@@ -104,7 +104,7 @@ export default async function Home() {
                 key={i.id}
               >
                 <div className="min-w-0 flex-1">
-                  <b className="block truncate font-serif text-[19px]">
+                  <b className="block font-serif text-[19px] leading-tight wrap-break-word">
                     {i.publication.title}
                   </b>
                   <span className="text-xs text-rose">
@@ -151,7 +151,7 @@ export default async function Home() {
                   key={p.id}
                 >
                   <div className="min-w-0 flex-1">
-                    <b className="block truncate font-serif text-[19px]">
+                    <b className="block font-serif text-[19px] leading-tight wrap-break-word">
                       {p.title}
                     </b>
                     <span className="font-serif text-lg text-champagne">
@@ -206,7 +206,7 @@ export default async function Home() {
               >
                 <div className="flex items-center gap-2">
                   <div className="min-w-0 flex-1">
-                    <b className="block truncate font-serif text-[19px]">
+                    <b className="block font-serif text-[19px] leading-tight wrap-break-word">
                       {p.publication.title}
                     </b>
                     <span className="text-xs text-rose">
