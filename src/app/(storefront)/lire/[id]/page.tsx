@@ -15,8 +15,10 @@ export default async function Page({
   const issueId = query.issue || '';
   const user = await getCurrentUser();
   const access = await readingAccess(id, issueId, user?.id, preview);
-  if (!access)
-    return <p className="p-10">Lecture indisponible ou accès non autorisé.</p>;
+  if ('error' in access) {
+    const messages = { publication: 'Publication non disponible.', document: 'Document indisponible.', login: 'Connexion requise.', purchase: 'Achat ou abonnement requis.' };
+    return <p className="p-10">{messages[access.error ?? 'document']}</p>;
+  }
   const progress =
     user && !preview
       ? await getDb().readingProgress.findUnique({

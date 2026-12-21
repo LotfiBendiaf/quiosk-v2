@@ -76,7 +76,7 @@ export function Reader({
         if (active) { setError(''); setPdf(document); }
         else void document.cleanup();
       } catch {
-        if (active) setError('Document indisponible.');
+        if (active) setError('Erreur de chargement du document.');
       }
     })();
     return () => {

@@ -34,6 +34,7 @@ export default async function Page({
 }) {
   const p = await findPublishedPublication((await params).slug);
   if (!p) notFound();
+  const bookAssets = p.type === 'livre' ? await getDb().publication.findUnique({ where: { id: p.id }, select: { documentAsset: true, previewAsset: true } }) : null;
   const issues =
     p.type === 'livre'
       ? []
@@ -123,12 +124,12 @@ export default async function Page({
             <div className="mt-5 flex gap-4">
               {p.type === 'livre' && (
                 <>
-                  <Link className="underline" href={`/lire/${p.id}?preview=1`}>
+                  {bookAssets?.previewAsset && <Link className="underline" href={`/lire/${p.id}?preview=1`}>
                     Lire l’extrait
-                  </Link>
-                  <Link className="underline" href={`/lire/${p.id}`}>
+                  </Link>}
+                  {bookAssets?.documentAsset?.format === 'pdf' && bookAssets.documentAsset.deliveryType === 'authenticated' && <Link className="underline" href={`/lire/${p.id}`}>
                     Lire
-                  </Link>
+                  </Link>}
                   {!!p.priceMinor && (
                     <form action={createOrder}>
                       <input type="hidden" name="publicationId" value={p.id} />

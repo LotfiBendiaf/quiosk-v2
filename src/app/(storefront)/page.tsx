@@ -33,7 +33,7 @@ export default async function Home() {
       where: {
         status: 'PUBLISHED',
         OR: [
-          { type: 'BOOK', accessClass: 'PAID', priceMinor: { gt: 0 } },
+          { type: 'BOOK', accessClass: 'PAID', priceMinor: { gt: 0 }, documentAsset: { is: { format: 'pdf', deliveryType: 'authenticated', resourceType: 'image' } } },
           {
             type: 'MAGAZINE',
             issues: {

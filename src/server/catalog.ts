@@ -90,6 +90,7 @@ export async function listPublications(
         ]
       : undefined,
   };
+  where.AND = [{ OR: [{ type: 'BOOK', documentAsset: { is: { format: 'pdf', deliveryType: 'authenticated', resourceType: 'image' } } }, { type: { in: ['PRESS', 'MAGAZINE'] }, issues: { some: publicEditionWhere() } }] }];
   if (tri === 'prix') {
     // Recurring titles without a publicly eligible edition are excluded.
     const pricedWhere: Prisma.PublicationWhereInput = {
@@ -98,7 +99,7 @@ export async function listPublications(
         { type: 'BOOK' },
         { type: 'MAGAZINE', issues: { some: publicEditionWhere() } },
       ],
-      AND: where.OR ? [{ OR: where.OR }] : undefined,
+      AND: [...(Array.isArray(where.AND) ? where.AND : [where.AND!]), ...(where.OR ? [{ OR: where.OR }] : [])],
     };
     const rows = await getDb().publication.findMany({
       where: pricedWhere,

@@ -13,7 +13,7 @@ export async function GET(
     (await getCurrentUser())?.id,
     query.has('preview'),
   );
-  if (!access) return new Response(null, { status: 403 });
+  if ('error' in access) return new Response(access.error, { status: access.error === 'publication' ? 404 : access.error === 'document' ? 404 : access.error === 'login' ? 401 : 403 });
   const asset = access.asset;
   if (asset.deliveryType !== 'authenticated' || asset.format !== 'pdf')
     return new Response(null, { status: 502 });

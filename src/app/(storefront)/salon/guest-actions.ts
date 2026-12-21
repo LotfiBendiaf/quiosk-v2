@@ -32,7 +32,7 @@ export async function describeGuestProgress(input: unknown) {
     });
     if (!publication || publication.status !== 'PUBLISHED') continue;
     if (
-      !(await readingAccess(p.publicationId, p.issueId, undefined, p.preview))
+      'error' in (await readingAccess(p.publicationId, p.issueId, undefined, p.preview))
     )
       continue;
     result.push({ ...p, title: publication.title });

@@ -31,7 +31,7 @@ export default async function Page({
         type: { in: ['MAGAZINE', 'PRESS'] },
       },
     },
-    include: { publication: true },
+    include: { publication: true, previewAsset: true },
   });
   if (!issue) notFound();
   return (
@@ -60,12 +60,12 @@ export default async function Page({
               : formatCurrency(issue.priceMinor!)}
           </p>
           <div className="mt-5 flex gap-4">
-            <Link
+            {issue.previewAsset && <Link
               className="underline"
               href={`/lire/${issue.publicationId}?issue=${issue.id}&preview=1`}
             >
               Lire l’extrait
-            </Link>
+            </Link>}
             <Link
               className="underline"
               href={`/lire/${issue.publicationId}?issue=${issue.id}`}

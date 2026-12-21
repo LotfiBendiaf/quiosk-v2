@@ -13,24 +13,24 @@ export async function readingAccess(
     where: { id },
     include: { documentAsset: true, previewAsset: true },
   });
-  if (!publication || publication.status !== 'PUBLISHED') return null;
+  if (!publication || publication.status !== 'PUBLISHED') return { error: 'publication' as const };
   const issue = issueId
     ? await db.publicationIssue.findFirst({
         where: { id: issueId, publicationId: id, ...publicEditionWhere() },
         include: { documentAsset: true, previewAsset: true },
       })
     : null;
-  if (issueId && !issue) return null;
+  if (issueId && !issue) return { error: 'publication' as const };
   const content = issue || publication;
   if (preview)
     return content.previewAsset &&
       content.previewAsset.id !== content.documentAsset?.id
       ? { asset: content.previewAsset, full: false }
-      : null;
-  if (!content.documentAsset) return null;
+      : { error: 'document' as const };
+  if (!content.documentAsset || content.documentAsset.format !== 'pdf' || content.documentAsset.deliveryType !== 'authenticated' || content.documentAsset.resourceType !== 'image') return { error: 'document' as const };
   if (content.accessClass === 'FREE')
     return { asset: content.documentAsset, full: true };
-  if (!userId) return null;
+  if (!userId) return { error: 'login' as const };
   const owned = await db.readingEntitlement.count({
     where: {
       userId,
@@ -38,7 +38,7 @@ export async function readingAccess(
     },
   });
   if (owned) return { asset: content.documentAsset, full: true };
-  if (!content.subscriptionEligible) return null;
+  if (!content.subscriptionEligible) return { error: 'purchase' as const };
   const subscription = await db.passSubscription.findFirst({
     where: {
       userId,
@@ -47,7 +47,7 @@ export async function readingAccess(
     },
     orderBy: { startsAt: 'desc' },
   });
-  if (!subscription) return null;
+  if (!subscription) return { error: 'purchase' as const };
   const contentId = issue ? `issue:${issueId}` : `publication:${id}`;
   if (subscription.plan === 'DECOUVERTE') {
     // Serialize quota decisions per subscription, including simultaneous requests.
@@ -71,7 +71,7 @@ export async function readingAccess(
       });
       return true;
     });
-    if (!allowed) return null;
+    if (!allowed) return { error: 'purchase' as const };
   }
   return { asset: content.documentAsset, full: true };
 }

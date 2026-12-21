@@ -20,7 +20,7 @@ export async function saveProgress(
     maxPages > 100000
   )
     return;
-  if (!(await readingAccess(id, issueId, user.id))) return;
+  if ('error' in (await readingAccess(id, issueId, user.id))) return;
   const db = getDb();
   const where = {
     userId_publicationId_issueId: {
