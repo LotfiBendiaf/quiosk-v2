@@ -1,4 +1,7 @@
 import { requireAuthor } from '@/server/authorization';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { MediaUpload } from '@/components/media-upload';
 import { submit } from './actions';
 import { getDb } from '@/server/db';
@@ -11,7 +14,7 @@ export default async function Page() {
       <form action={submit} className="mt-8 space-y-5">
         <label className="block">
           Titre
-          <input
+          <Input
             name="title"
             required
             maxLength={200}
@@ -20,7 +23,7 @@ export default async function Page() {
         </label>
         <label className="block">
           Description
-          <textarea
+          <Textarea
             name="description"
             required
             className="block w-full border p-2 text-black"
@@ -30,10 +33,12 @@ export default async function Page() {
         <label className="block">Catégorie<select name="categoryId" required className="block w-full border p-2 text-black"><option value="">Choisir une catégorie</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label className="block">Accès<select name="accessClass" className="block w-full border p-2 text-black"><option value="FREE">Gratuit</option><option value="PAID">Payant</option></select></label>
         <label className="block">Prix proposé (DA)<input name="price" inputMode="decimal" placeholder="0" className="block w-full border p-2 text-black" /></label>
+        <label className="block">Langue<Input name="language" defaultValue="fr" required /></label>
+        <label className="flex gap-2"><input type="checkbox" name="rights" required />Je déclare détenir les droits nécessaires à cette publication.</label>
         <MediaUpload kind="cover" name="coverAssetId" />
         <MediaUpload kind="document" name="documentAssetId" />
         <MediaUpload kind="preview" name="previewAssetId" />
-        <button className="rounded border p-3">Envoyer à la modération</button>
+        <div className="flex flex-wrap gap-3"><Button name="intent" value="draft" variant="outline">Enregistrer le brouillon</Button><Button name="intent" value="submit">Envoyer à la modération</Button></div>
       </form>
     </main>
   );
