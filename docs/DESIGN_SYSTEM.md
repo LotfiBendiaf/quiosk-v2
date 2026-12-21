@@ -9,3 +9,7 @@ Composants : BrandLogo, Container, Eyebrow, EditorialHeading, SectionHeading, Pr
 ## Phase 3.3 primitives
 
 The Radix-based shadcn registry is configured in `components.json`. Its locally owned primitives live in `src/components/ui/`; brand colors map to semantic Tailwind tokens in `src/app/globals.css`. Cormorant Garamond and Inter remain the editorial and operational fonts. Only components used by current flows or the development showcase should be installed.
+
+## Alignement avec la maquette A
+
+La maquette dans `references/client-maquette/` est la référence visuelle, non une source de données métier. Les couleurs sont centralisées dans `src/app/globals.css` et les dégradés `--primary-gradient` et `--progress-gradient` ne doivent pas être dupliqués. Les actions principales utilisent le `Button` partagé (dégradé cuivre, texte sombre, forme pilule) ; les actions secondaires utilisent `variant="secondary"`. Les cartes éditoriales ont un fond bordeaux, une bordure lie-de-vin, un rayon de 20 px et un espacement de 24 px sur grand écran. Les titres et prix utilisent Cormorant Garamond, les commandes Inter. Toute nouvelle liste doit rester lisible à 320 px, sans texte ni action débordant de sa carte.

@@ -108,7 +108,7 @@ export function PublicationCover({
   image?: string;
 }) {
   return (
-    <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-sm bg-wine p-8 text-center shadow-xl shadow-ink/30">
+    <div className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded-xl bg-wine p-8 text-center shadow-xl shadow-ink/30">
       {image ? (
         <Image
           src={image}
@@ -196,19 +196,20 @@ export function PressCard({
     </article>
   );
 }
-export function ReadingProgress({ value }: { value: number }) {
+export function ReadingProgress({ value, label = 'Progression de lecture' }: { value: number; label?: string }) {
+  const safeValue = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
   return (
     <div
       role="progressbar"
-      aria-valuenow={value}
+      aria-valuenow={safeValue}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label="Progression de lecture"
-      className="h-2 overflow-hidden rounded-full bg-wine"
+      aria-label={label}
+      className="h-2.5 overflow-hidden rounded-full bg-wine"
     >
       <div
-        className="h-full bg-copper"
-        style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
+        className="h-full rounded-full bg-[image:var(--progress-gradient)]"
+        style={{ width: `${safeValue}%` }}
       />
     </div>
   );

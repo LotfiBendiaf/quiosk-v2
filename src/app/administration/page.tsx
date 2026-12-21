@@ -48,9 +48,9 @@ export default async function Page() {
       <h1 className="font-serif text-4xl">Vue d’ensemble</h1>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {metrics.map(([label, value]) => (
-          <div key={label} className="rounded-lg border border-border p-5">
+          <div key={label} className="rounded-[20px] border border-wine bg-burgundy p-6">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="text-3xl font-semibold">{value}</dd>
+            <dd className="font-serif text-4xl font-semibold text-champagne">{value}</dd>
           </div>
         ))}
       </dl>
@@ -66,7 +66,7 @@ export default async function Page() {
         </h2>
         <ul className="space-y-2">
           {operations.map((op) => (
-            <li key={op.id} className="rounded border border-border p-3">
+            <li key={op.id} className="rounded-xl border border-wine bg-burgundy p-3">
               {op.action} · {op.entityType} ·{' '}
               {new Intl.DateTimeFormat('fr-DZ', {
                 dateStyle: 'medium',

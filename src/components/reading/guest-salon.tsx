@@ -74,7 +74,7 @@ export function GuestSalon({
               className="my-2 h-1.5 rounded-full bg-wine"
             >
               <div
-                className="h-full rounded-full bg-copper"
+                className="h-full rounded-full bg-[image:var(--progress-gradient)]"
                 style={{ width: `${(p.page / p.totalPages) * 100}%` }}
               />
             </div>

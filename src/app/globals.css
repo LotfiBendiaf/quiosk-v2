@@ -10,6 +10,8 @@
   --dusty-rose: #c8a99f;
   --button-ink: #2b1208;
   --button-border: #8a5a62;
+  --primary-gradient: linear-gradient(135deg, var(--champagne-gold), var(--signature-copper));
+  --progress-gradient: linear-gradient(90deg, var(--champagne-gold), var(--signature-copper));
   --success: #86b59a;
   --warning: #e2b66d;
   --error: #e28b8b;

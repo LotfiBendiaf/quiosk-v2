@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
 export default async function Page({
@@ -30,18 +32,16 @@ export default async function Page({
     db.passSubscription.count({ where: { expiresAt: { gt: new Date() } } }),
   ]);
   return (
-    <main className="p-8">
-      <h1 className="font-serif text-4xl">Le Pouls</h1>
-      <nav className="mt-6 flex gap-4">
+    <main className="space-y-6 p-4 sm:p-8">
+      <div><h1 className="font-serif text-4xl text-champagne">Le pouls de la Maison</h1><p className="font-serif text-xl italic text-champagne">Qui lit, qui achète, qui revient.</p></div>
+      <nav className="flex flex-wrap gap-2">
         {[7, 30, 90].map((n) => (
-          <a
-            key={n}
+          <Button asChild key={n} variant={period === n ? 'default' : 'secondary'}><Link
             href={`/administration/pouls?days=${n}`}
             aria-current={period === n ? 'page' : undefined}
-            className="underline"
-          >
+            >
             {n} jours
-          </a>
+          </Link></Button>
         ))}
       </nav>
       <p className="mt-4 text-sm">
@@ -61,9 +61,9 @@ export default async function Page({
           ['Montant des Pass (DZD)', (passSales._sum.amountMinor || 0) / 100],
           ['Pass actuellement actifs', active],
         ].map(([label, value]) => (
-          <div key={label} className="rounded border p-4">
-            <dt>{label}</dt>
-            <dd className="text-2xl">{value}</dd>
+          <div key={label} className="min-w-0 rounded-[20px] border border-wine bg-burgundy p-6">
+            <dt className="text-sm text-rose">{label}</dt>
+            <dd className="font-serif text-4xl text-champagne">{value}</dd>
           </div>
         ))}
       </dl>

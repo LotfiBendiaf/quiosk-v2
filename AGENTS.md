@@ -56,3 +56,9 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - Prefer official shadcn/ui Radix primitives for common interactive controls. Check `src/components/ui/` before creating one; add missing primitives from the official registry. Document justified exceptions; do not recreate generic dialogs, selects, notifications, loaders, or form primitives.
 - Preserve semantic HTML, server-first React architecture, and Next.js-native Form, Server Actions, loading.tsx and Suspense where appropriate. Prefer Field-based composition, Zod server validation, Sonner for confirmed mutation feedback, and Skeleton/Spinner for meaningful pending states.
 - Use Tailwind semantic tokens from `src/app/globals.css`; preserve Quiosk branding and French public copy.
+
+## Maquette A — cohérence visuelle
+
+- Réutiliser `--primary-gradient` et `--progress-gradient` de `src/app/globals.css` ; ne pas recopier les couleurs de marque dans les pages.
+- Utiliser `Button`/`buttonVariants` pour les actions, et `ReadingProgress` pour les pourcentages réellement connus. Ne pas calculer de progression sur un total de pages supposé.
+- Préserver les panneaux bordeaux à bordure lie-de-vin, rayon 20 px, et les grilles qui restent lisibles à 320 px.
