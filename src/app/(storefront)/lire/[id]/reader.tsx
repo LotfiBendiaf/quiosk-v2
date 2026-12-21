@@ -60,20 +60,29 @@ export function Reader({
   }, [id, issueId, preview, authenticated]);
   useEffect(() => {
     let active = true;
+    let loading: import('pdfjs-dist').PDFDocumentLoadingTask | undefined;
+    let document: import('pdfjs-dist').PDFDocumentProxy | undefined;
     (async () => {
       try {
         const lib = await import('pdfjs-dist');
+        if (!active) return;
         lib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
-        const document = await lib.getDocument({
+        loading = lib.getDocument({
           url: `/api/media/document/${id}?${new URLSearchParams({ ...(issueId ? { issue: issueId } : {}), ...(preview ? { preview: '1' } : {}) })}`,
-        }).promise;
-        if (active) setPdf(document);
+          disableRange: true,
+          disableStream: true,
+        });
+        document = await loading.promise;
+        if (active) { setError(''); setPdf(document); }
+        else void document.cleanup();
       } catch {
         if (active) setError('Document indisponible.');
       }
     })();
     return () => {
       active = false;
+      void loading?.destroy();
+      if (document) void document.cleanup();
     };
   }, [id, issueId, preview]);
   useEffect(() => {
@@ -81,6 +90,7 @@ export function Reader({
     let cancelled = false;
     let task: import('pdfjs-dist').RenderTask | undefined;
     (async () => {
+      try {
       const sheet = await pdf.getPage(page);
       if (cancelled) return;
       const viewport = sheet.getViewport({ scale: zoom * 1.4 });
@@ -92,7 +102,10 @@ export function Reader({
         canvasContext: el.getContext('2d')!,
         viewport,
       });
-      await task.promise.catch(() => {});
+      await task.promise;
+      } catch (cause) {
+        if (!cancelled && !(cause instanceof Error && cause.name === 'RenderingCancelledException')) setError('Page indisponible.');
+      }
     })();
     return () => {
       cancelled = true;

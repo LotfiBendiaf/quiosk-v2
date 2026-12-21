@@ -1,5 +1,13 @@
 # Recette client Quiosk V1
 
+## Contrôle du déploiement du 21 décembre 2026 — refusé
+
+URL contrôlée : https://quiosk-v2.vercel.app/. La page d’accueil, `/connexion`, `/salon` et `/pass` répondent HTTP 200, mais l’URL de lecture d’une édition gratuite UAT connue et son API document répondent toutes deux HTTP 404. La suite Playwright exécutée contre cette URL avec les identifiants réels des publications et éditions donne **2 échecs, 4 scénarios ignorés** : lecture anonyme et refus de lecture payante échouent dès la route de lecture. Les scénarios d’authentification et de paiement ont été ignorés faute de secrets et commande de test transmis au processus. Le déploiement ne peut donc pas être attesté comme étant le dernier commit MVP ni comme étant connecté à l’endpoint Neon UAT vérifié.
+
+Le checkout local pointe sur `agents/quiosk-v1-functional-mvp` au commit `ee95947` avant corrections. Des corrections locales ont été apportées au cycle de vie PDF.js (annulation, nettoyage et requêtes de plages désactivées) et à l’affichage de l’action de synchronisation des lectures locales. Elles ne sont **pas validées sur le déploiement**. `pnpm lint` et `pnpm typecheck` passent ; `pnpm build` échoue sur la limitation locale Turbopack de création de port déjà observée. `pnpm exec next build --webpack` réussit.
+
+La base UAT vérifiée contient toujours des comptes et publications hérités du développement. Aucune anonymisation ou suppression n’a été exécutée ; l’accès client demeure interdit. La configuration Vercel (variables, origine d’authentification, Cloudinary et restrictions UAT) n’a pas été vérifiée faute d’accès au projet. Aucun paiement n’a été simulé ni réel activé. **Ne pas transmettre les comptes de test au client avant isolement des données et recette complète réussie sur le déploiement corrigé.**
+
 ## Validation locale du 21 décembre 2026 — livraison non autorisée
 
 La branche Neon existante `quiosk-uat-v1` (`br-billowing-shape-bdweawp9`) et son endpoint `ep-fancy-brook-bdrfi3nl` ont été réutilisés sans migration, seed ni nouvelle branche. Le port 3000 était libre ; `next dev --webpack` démarre avec `.env.uat` chargé via `dotenv`. `next build --webpack`, `pnpm lint`, `pnpm typecheck` et `pnpm test:uat` réussissent. Le simulateur vérifie désormais l'identité fixe de l'endpoint et de la branche, sans mot-clé dans le nom d'hôte.

@@ -19,11 +19,14 @@ export function GuestSalon({
   compact?: boolean;
 }) {
   const [items, setItems] = useState<Item[]>([]);
+  const [hasLocalReadings, setHasLocalReadings] = useState(false);
   const [message, setMessage] = useState('');
   useEffect(() => {
     let active = true;
     const load = () => {
-      void describeGuestProgress(readGuestProgress()).then((value) => {
+      const local = readGuestProgress();
+      setHasLocalReadings(local.some((p) => !p.preview));
+      void describeGuestProgress(local).then((value) => {
         if (active) setItems(value);
       });
     };
@@ -105,7 +108,7 @@ export function GuestSalon({
           </Link>
         </p>
       )}
-      {authenticated && items.some((p) => !p.preview) && !compact && (
+      {authenticated && hasLocalReadings && !compact && (
         <button
           className="text-champagne underline"
           onClick={async () => {
