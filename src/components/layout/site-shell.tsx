@@ -5,22 +5,25 @@ import { Search } from 'lucide-react';
 import { AccountMenu } from '@/components/auth/account-menu';
 import { BrandLogo, Container } from '@/components/shared/design';
 import { navigation } from '@/config/navigation';
-export function Header() {
+export function Header({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
+  const items = isAdmin
+    ? [...navigation, { label: 'Le pouls', href: '/administration/pouls' }]
+    : navigation;
   return (
-    <header className="sticky top-0 z-40 border-b border-wine bg-ink/95 backdrop-blur">
-      <Container className="flex min-h-20 items-center justify-between gap-5">
+    <header className="sticky top-0 z-40 border-b border-wine bg-ink/95 backdrop-blur-[12px]">
+      <Container className="flex min-h-16 items-center justify-between gap-5">
         <BrandLogo />
         <nav
           aria-label="Navigation principale"
-          className="hidden items-center gap-5 lg:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
-          {navigation.map((item) => (
+          {items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={pathname === item.href ? 'page' : undefined}
-              className={`text-xs font-medium uppercase tracking-widest transition-colors hover:text-champagne ${pathname === item.href ? 'text-champagne' : 'text-rose'}`}
+              className={`rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-[.08em] transition-colors hover:bg-white/10 hover:text-champagne ${pathname === item.href ? 'bg-white/10 text-champagne' : 'text-ivory'}`}
             >
               {item.label}
             </Link>
@@ -39,7 +42,7 @@ export function Header() {
               aria-label="Navigation mobile"
               className="absolute right-0 top-12 flex w-64 flex-col border border-wine bg-burgundy p-3 shadow-xl"
             >
-              {navigation.map((item) => (
+              {items.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -91,7 +94,7 @@ export function Footer() {
             préparation.
           </p>
           <p className="mt-4">
-            Aucune commande ou souscription disponible actuellement.
+            Les commandes sont activées après vérification du paiement.
           </p>
         </div>
       </Container>

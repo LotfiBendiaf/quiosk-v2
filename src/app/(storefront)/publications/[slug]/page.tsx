@@ -1,3 +1,4 @@
+import { createOrder } from '@/app/(storefront)/commande/actions';
 import { Button } from '@/components/ui/button';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -7,7 +8,6 @@ import {
   EditorialHeading,
   Eyebrow,
   PublicationCover,
-  StatusBadge,
 } from '@/components/shared/design';
 import { PublicationCard } from '@/components/catalog/cards';
 import { formatCurrency } from '@/data/catalog';
@@ -34,6 +34,7 @@ export default async function Page({
 }) {
   const p = await findPublishedPublication((await params).slug);
   if (!p) notFound();
+  const bookAssets = p.type === 'livre' ? await getDb().publication.findUnique({ where: { id: p.id }, select: { documentAsset: true, previewAsset: true } }) : null;
   const issues =
     p.type === 'livre'
       ? []
@@ -66,7 +67,7 @@ export default async function Page({
         </Link>{' '}
         / {p.title}
       </nav>
-      <div className="grid gap-12 md:grid-cols-[minmax(0,380px)_1fr] lg:gap-20">
+      <div className="grid gap-12 md:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-20">
         <PublicationCover title={p.title} image={p.image} />
         <div>
           <Eyebrow>
@@ -74,7 +75,7 @@ export default async function Page({
           </Eyebrow>
           <EditorialHeading className="mt-5">{p.title}</EditorialHeading>
           <p className="mt-6 text-lg text-rose">
-            {p.author?.name ?? p.publisher?.name ?? 'Édition de démonstration'}
+            {p.author?.name ?? p.publisher?.name ?? 'Quiosk'}
           </p>
           <p className="mt-8 max-w-xl leading-relaxed">{p.description}</p>
           <dl className="mt-8 grid grid-cols-2 gap-5 border-y border-wine py-6 text-sm">
@@ -96,13 +97,12 @@ export default async function Page({
                 {p.type !== 'livre'
                   ? 'Prix défini pour chaque numéro'
                   : p.priceMinor
-                    ? `${formatCurrency(p.priceMinor)} · indicatif`
-                    : 'Accès gratuit envisagé'}
+                    ? formatCurrency(p.priceMinor)
+                    : 'Consulter les éditions'}
               </dd>
             </div>
           </dl>
           <div className="mt-8">
-            <StatusBadge>Publication de démonstration</StatusBadge>
             {user ? (
               <form action={toggleFavorite} className="mt-5">
                 <input type="hidden" name="slug" value={p.slug} />
@@ -121,12 +121,24 @@ export default async function Page({
                 pour enregistrer ce titre.
               </p>
             )}
-            <p className="mt-5 text-sm text-rose">
-              {p.type === 'presse'
-                ? 'Lecture gratuite'
-                : 'Lecture d’extrait et achat'}{' '}
-              prochainement disponible. Aucun accès ni paiement n’est actif.
-            </p>
+            <div className="mt-5 flex gap-4">
+              {p.type === 'livre' && (
+                <>
+                  {bookAssets?.previewAsset && <Link className="underline" href={`/lire/${p.id}?preview=1`}>
+                    Lire l’extrait
+                  </Link>}
+                  {bookAssets?.documentAsset?.format === 'pdf' && bookAssets.documentAsset.deliveryType === 'authenticated' && <Link className="underline" href={`/lire/${p.id}`}>
+                    Lire
+                  </Link>}
+                  {!!p.priceMinor && (
+                    <form action={createOrder}>
+                      <input type="hidden" name="publicationId" value={p.id} />
+                      <button className="underline">Commander</button>
+                    </form>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

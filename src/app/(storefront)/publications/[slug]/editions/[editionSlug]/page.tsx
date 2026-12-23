@@ -1,3 +1,4 @@
+import { createOrder } from '@/app/(storefront)/commande/actions';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
@@ -30,7 +31,7 @@ export default async function Page({
         type: { in: ['MAGAZINE', 'PRESS'] },
       },
     },
-    include: { publication: true },
+    include: { publication: true, previewAsset: true },
   });
   if (!issue) notFound();
   return (
@@ -39,7 +40,7 @@ export default async function Page({
         <Link href={`/publications/${slug}`}>{issue.publication.title}</Link> /{' '}
         {issue.editionLabel || issue.issueNumber}
       </nav>
-      <div className="grid gap-10 md:grid-cols-[320px_1fr]">
+      <div className="grid gap-10 md:grid-cols-[320px_minmax(0,1fr)]">
         <PublicationCover
           title={issue.editionLabel || issue.issueNumber}
           image={issue.coverImage || issue.publication.coverImage}
@@ -56,11 +57,33 @@ export default async function Page({
           <p className="mt-8">
             {issue.accessClass === 'FREE'
               ? 'Accès gratuit'
-              : `${formatCurrency(issue.priceMinor!)} · prix indicatif, achat indisponible`}
+              : formatCurrency(issue.priceMinor!)}
           </p>
-          <p className="mt-4 text-sm text-muted-foreground">
-            La lecture numérique et l’achat ne sont pas encore disponibles.
-          </p>
+          <div className="mt-5 flex gap-4">
+            {issue.previewAsset && <Link
+              className="underline"
+              href={`/lire/${issue.publicationId}?issue=${issue.id}&preview=1`}
+            >
+              Lire l’extrait
+            </Link>}
+            <Link
+              className="underline"
+              href={`/lire/${issue.publicationId}?issue=${issue.id}`}
+            >
+              Lire
+            </Link>
+            {issue.accessClass === 'PAID' && (
+              <form action={createOrder}>
+                <input
+                  type="hidden"
+                  name="publicationId"
+                  value={issue.publicationId}
+                />
+                <input type="hidden" name="issueId" value={issue.id} />
+                <button className="underline">Commander</button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </Container>

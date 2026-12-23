@@ -20,7 +20,12 @@ const db = new PrismaClient({
 });
 try {
   const result = await db.user.updateMany({
-    where: { email, emailVerified: true, role: 'READER' },
+    where: {
+      email,
+      emailVerified: true,
+      role: 'READER',
+      accountStatus: 'ACTIVE',
+    },
     data: { role: 'ADMIN' },
   });
   if (result.count !== 1)

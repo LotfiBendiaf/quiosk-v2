@@ -8,6 +8,10 @@
   --champagne-gold: #e8b98a;
   --paper-ivory: #f6ece2;
   --dusty-rose: #c8a99f;
+  --button-ink: #2b1208;
+  --button-border: #8a5a62;
+  --primary-gradient: linear-gradient(135deg, var(--champagne-gold), var(--signature-copper));
+  --progress-gradient: linear-gradient(90deg, var(--champagne-gold), var(--signature-copper));
   --success: #86b59a;
   --warning: #e2b66d;
   --error: #e28b8b;
@@ -54,6 +58,8 @@
   --color-champagne: var(--champagne-gold);
   --color-ivory: var(--paper-ivory);
   --color-rose: var(--dusty-rose);
+  --color-button-ink: var(--button-ink);
+  --color-button-border: var(--button-border);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);

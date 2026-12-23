@@ -3,6 +3,12 @@ import Form from 'next/form';
 import { z } from 'zod';
 import { requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
+import {
+  AdminDataTable,
+  AdminPageHeader,
+  AdminTableEmptyState,
+  AdminTablePagination,
+} from '@/components/administration/admin-table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
@@ -14,8 +20,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { businessDate } from '@/lib/i18n/fr';
 import { ReferenceDelete, ReferenceEditor } from './reference-controls';
+
+const pageSize = 20;
 
 const querySchema = z.object({
   q: z.string().max(100).catch(''),
@@ -45,12 +53,12 @@ export async function ReferencePage({
     kind === 'category'
       ? await db.category.count({ where })
       : await db.publisher.count({ where });
-  const current = Math.min(page, Math.max(1, Math.ceil(total / 20)));
+  const current = Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
   const pagination = {
     where,
     orderBy: [{ name: 'asc' as const }, { id: 'asc' as const }],
-    skip: (current - 1) * 20,
-    take: 20,
+    skip: (current - 1) * pageSize,
+    take: pageSize,
     include: { _count: { select: { publications: true } } },
   };
   const rows =
@@ -66,11 +74,11 @@ export async function ReferencePage({
     `${path}?${new URLSearchParams({ ...(q ? { q } : {}), page: String(n) })}`;
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-serif text-4xl">{title}</h1>
-        <p className="text-muted-foreground">{total} résultat(s)</p>
-      </header>
-      <ReferenceEditor kind={kind} />
+      <AdminPageHeader
+        title={title}
+        description={`${total} résultat${total > 1 ? 's' : ''}`}
+        action={<ReferenceEditor kind={kind} />}
+      />
       <Form action={path} className="flex flex-wrap items-end gap-3">
         <Field>
           <FieldLabel htmlFor="reference-query">Rechercher</FieldLabel>
@@ -84,7 +92,7 @@ export async function ReferencePage({
         <Button>Rechercher</Button>
       </Form>
       {rows.length ? (
-        <div className="overflow-x-auto rounded-lg border">
+        <AdminDataTable>
           <Table>
             <TableHeader>
               <TableRow>
@@ -121,11 +129,11 @@ export async function ReferencePage({
                       row._count.publications
                     )}
                   </TableCell>
-                  <TableCell>
-                    {row.createdAt.toLocaleDateString('fr-DZ')}
+                  <TableCell className="whitespace-nowrap tabular-nums">
+                    {businessDate(row.createdAt)}
                   </TableCell>
-                  <TableCell>
-                    {row.updatedAt.toLocaleDateString('fr-DZ')}
+                  <TableCell className="whitespace-nowrap tabular-nums">
+                    {businessDate(row.updatedAt)}
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
@@ -137,27 +145,16 @@ export async function ReferencePage({
               ))}
             </TableBody>
           </Table>
-        </div>
+        </AdminDataTable>
       ) : (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>Aucun résultat</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <AdminTableEmptyState />
       )}
-      <nav aria-label="Pagination" className="flex items-center gap-3">
-        {current > 1 && (
-          <Button asChild variant="outline">
-            <Link href={url(current - 1)}>Précédent</Link>
-          </Button>
-        )}
-        <span>Page {current}</span>
-        {current * 20 < total && (
-          <Button asChild variant="outline">
-            <Link href={url(current + 1)}>Suivant</Link>
-          </Button>
-        )}
-      </nav>
+      <AdminTablePagination
+        page={current}
+        total={total}
+        pageSize={pageSize}
+        href={url}
+      />
     </div>
   );
 }

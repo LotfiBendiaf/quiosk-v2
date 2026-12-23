@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   },
   description:
     'Presse, livres et magazines dans un salon de lecture contemporain.',
+  robots:
+    process.env.APP_ENV === 'uat' ? { index: false, follow: false } : undefined,
 };
 export default function RootLayout({
   children,

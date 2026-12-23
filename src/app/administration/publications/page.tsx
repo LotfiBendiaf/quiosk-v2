@@ -4,7 +4,9 @@ import Form from 'next/form';
 import { z } from 'zod';
 import { requireAdmin } from '@/server/authorization';
 import { getDb } from '@/server/db';
-import { PublicationStatus } from '@/generated/prisma/client';
+import { fr } from '@/lib/i18n/fr';
+import { PublicationStatusBadge, PublicationTypeBadge } from '@/components/administration/status-badges';
+import { AdminDataTable, AdminTablePagination } from '@/components/administration/admin-table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,12 +32,7 @@ import {
 import { StatusForm } from './status-form';
 import { Field, FieldLabel } from '@/components/ui/field';
 const statuses = ['DRAFT', 'IN_REVIEW', 'PUBLISHED', 'ARCHIVED'] as const;
-const labels: Record<PublicationStatus, string> = {
-  DRAFT: 'Brouillon',
-  IN_REVIEW: 'En révision',
-  PUBLISHED: 'Publiée',
-  ARCHIVED: 'Archivée',
-};
+const labels = fr.publicationStatus;
 const querySchema = z.object({
   q: z.string().max(100).optional(),
   status: z.enum(statuses).optional(),
@@ -125,7 +122,7 @@ export default async function PublicationsPage({
         <Button type="submit">Filtrer</Button>
       </Form>
       {rows.length ? (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <AdminDataTable>
           <Table>
             <TableHeader>
               <TableRow>
@@ -142,13 +139,9 @@ export default async function PublicationsPage({
                 <TableRow key={row.id}>
                   <TableCell className="font-medium">{row.title}</TableCell>
                   <TableCell>
-                    {
-                      { BOOK: 'Livre', MAGAZINE: 'Magazine', PRESS: 'Presse' }[
-                        row.type
-                      ]
-                    }
+                    <PublicationTypeBadge value={row.type} />
                   </TableCell>
-                  <TableCell>{labels[row.status]}</TableCell>
+                  <TableCell><PublicationStatusBadge value={row.status} /></TableCell>
                   <TableCell>
                     {new Intl.DateTimeFormat('fr-DZ', {
                       dateStyle: 'medium',
@@ -188,7 +181,7 @@ export default async function PublicationsPage({
               ))}
             </TableBody>
           </Table>
-        </div>
+        </AdminDataTable>
       ) : (
         <Empty>
           <EmptyHeader>
@@ -197,23 +190,7 @@ export default async function PublicationsPage({
           </EmptyHeader>
         </Empty>
       )}
-      <nav aria-label="Pagination" className="flex gap-4">
-        {currentPage <= 1 ? (
-          <Button variant="outline" disabled>
-            Précédent
-          </Button>
-        ) : (
-          <Button asChild variant="outline">
-            <Link href={url(currentPage - 1)}>Précédent</Link>
-          </Button>
-        )}
-        <span className="self-center">Page {currentPage}</span>
-        {currentPage * 20 < total && (
-          <Button asChild variant="outline">
-            <Link href={url(currentPage + 1)}>Suivant</Link>
-          </Button>
-        )}
-      </nav>
+      <AdminTablePagination page={currentPage} total={total} href={url} />
     </div>
   );
 }

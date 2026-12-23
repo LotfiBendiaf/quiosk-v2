@@ -53,5 +53,6 @@ export function publicEditionWhere(now = new Date()) {
   return {
     status: 'PUBLISHED' as const,
     editionDate: { lte: publicEditionCutoff(now) },
+    documentAsset: { is: { format: 'pdf', deliveryType: 'authenticated', resourceType: 'image' } },
   };
 }

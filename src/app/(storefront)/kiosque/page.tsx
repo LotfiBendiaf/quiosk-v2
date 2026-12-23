@@ -72,13 +72,12 @@ export default async function Page({
   ]);
   return (
     <Container className="py-16 sm:py-24">
-      <Eyebrow>Éditions de démonstration · Accès gratuit envisagé</Eyebrow>
+      <Eyebrow>Presse gratuite · Lecture numérique</Eyebrow>
       <EditorialHeading className="mt-6">
-        Le Kiosque <em className="text-champagne">du Jour.</em>
+        Le Kiosque du Jour
       </EditorialHeading>
       <p className="mt-6 max-w-2xl text-rose">
-        Une sélection de presse quotidienne à explorer. La lecture numérique
-        sera proposée ultérieurement.
+        L’actualité, offerte chaque matin.
       </p>
       <nav
         aria-label="Catégories de presse"
@@ -95,32 +94,33 @@ export default async function Page({
             aria-current={
               (selected?.slug ?? '') === c.slug ? 'page' : undefined
             }
-            className={`rounded-full border px-4 py-2 text-sm ${(selected?.slug ?? '') === c.slug ? 'border-champagne bg-champagne text-ink' : 'border-wine text-rose hover:text-ivory'}`}
+            className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-[.08em] ${(selected?.slug ?? '') === c.slug ? 'border-transparent bg-[image:var(--primary-gradient)] text-button-ink' : 'border-button-border text-ivory hover:border-champagne'}`}
           >
             {c.name}
           </Link>
         ))}
       </nav>
       {titles.length ? (
-        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,270px),1fr))] gap-[18px]">
           {titles.map((title) => {
             const issue = title.issues[0];
             return (
               <Link
                 key={title.id}
-                href={`/publications/${title.slug}/editions/${issue.slug}`}
-                className="rounded-lg border p-5"
+                href={`/lire/${title.id}?issue=${issue.id}`}
+                className="flex min-w-0 flex-col rounded-[20px] border border-wine bg-burgundy p-6"
               >
-                <div className="mb-4 max-w-36">
+                <div className="mx-auto mb-4 w-full max-w-36">
                   <PublicationCover
                     title={title.title}
                     image={issue.coverImage || title.coverImage}
                   />
                 </div>
-                <h2 className="font-serif text-2xl">
+                <h2 className="min-w-0 font-serif text-[22px] leading-tight wrap-break-word">
                   {title.title} · {issue.editionLabel || issue.issueNumber}
                 </h2>
-                <p>{issue.editionDate.toLocaleDateString('fr-DZ')} · Gratuit</p>
+                <p className="mt-2 text-sm text-rose">{issue.editionDate.toLocaleDateString('fr-DZ')} · Gratuit</p>
+                <span className="mt-auto pt-4 text-xs font-semibold uppercase tracking-[.08em] text-champagne">Lire gratuitement</span>
               </Link>
             );
           })}

@@ -1,5 +1,5 @@
 import 'server-only';
-import { betterAuth } from 'better-auth';
+import { APIError, betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { getDb } from './db';
 import { z } from 'zod';
@@ -41,6 +41,23 @@ export function getAuth() {
   const secret = z.string().min(32).parse(process.env.BETTER_AUTH_SECRET);
   return betterAuth({
     database: prismaAdapter(getDb(), { provider: 'postgresql' }),
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (session) => {
+            const user = await getDb().user.findUnique({
+              where: { id: session.userId },
+              select: { accountStatus: true },
+            });
+            if (!user || user.accountStatus !== 'ACTIVE') {
+              throw new APIError('FORBIDDEN', {
+                message: 'Ce compte est suspendu.',
+              });
+            }
+          },
+        },
+      },
+    },
     baseURL,
     secret,
     trustedOrigins: [baseURL],

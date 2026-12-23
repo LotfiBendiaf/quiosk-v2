@@ -59,3 +59,11 @@ UI architecture audit: `docs/UI_AUDIT.md`; component policy: `docs/COMPONENT_GUI
 | Phase 4.4 — Kiosque | `src/app/(storefront)/kiosque/page.tsx` | Catégories DB, filtre URL, dernier numéro par titre en requête bornée, dates futures exclues |
 
 Phase 4.4 : le tri `prix` inclut les livres et les magazines ayant au moins une édition publique éligible ; les magazines sans édition éligible sont exclus de ce tri. Le prix d'un magazine est celui de sa dernière édition éligible (date décroissante, identifiant en départage). La visibilité des éditions est calculée selon `Africa/Algiers` sur les routes publiques ; les aperçus administratifs restent privés.
+
+## Phase 4.5
+
+- Comptes : `User.accountStatus`, routes `/administration/utilisateurs`, action `manageAccount`.
+- Candidature : `/compte/devenir-auteur`, `AuthorProfile.approvalStatus`, action `applyAsAuthor`.
+- Décision : `/administration/auteurs`, action `reviewAuthor`, audit atomique.
+- Autorisation : `src/server/authorization.ts`, transaction de gestion dans `src/server/account-management.ts`.
+- Acceptation : `tests/admin/authors-users.spec.ts` sur Neon development seulement.

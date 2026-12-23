@@ -1,63 +1,117 @@
-import {
-  Container,
-  EditorialHeading,
-  Eyebrow,
-} from '@/components/shared/design';
-import { formatCurrency, plans } from '@/data/catalog';
-export const metadata = {
-  title: 'Le Pass',
-  description: 'Découvrez les formules envisagées pour Quiosk Pass.',
-};
-export default function Page() {
+import Link from 'next/link';
+import { Container, Eyebrow } from '@/components/shared/design';
+import { Button } from '@/components/ui/button';
+import { createOrder } from '../commande/actions';
+import { getCurrentUser } from '@/server/authorization';
+import { getDb } from '@/server/db';
+export const metadata = { title: 'Le Pass' };
+export default async function Page() {
+  const user = await getCurrentUser();
+  const [active, pending] = user
+    ? await Promise.all([
+        getDb().passSubscription.findFirst({
+          where: { userId: user.id, expiresAt: { gt: new Date() } },
+          include: { _count: { select: { readings: true } } },
+          orderBy: { expiresAt: 'desc' },
+        }),
+        getDb().purchaseOrder.findMany({
+          where: { userId: user.id, status: 'PENDING', plan: { not: null } },
+          orderBy: { createdAt: 'desc' },
+          take: 2,
+        }),
+      ])
+    : [null, []];
+  const plans = [
+    {
+      name: 'Découverte',
+      code: 'DECOUVERTE',
+      price: '1 500 DA',
+      benefits: ['20 lectures par mois.', 'Presse offerte incluse.'],
+      variant: 'secondary' as const,
+    },
+    {
+      name: 'Illimité',
+      code: 'ILLIMITE',
+      price: '3 500 DA',
+      benefits: [
+        'Lecture illimitée du catalogue partenaire.',
+        'Presse offerte incluse.',
+      ],
+      variant: 'editorial' as const,
+    },
+  ];
   return (
-    <Container className="py-16 sm:py-24">
-      <Eyebrow>Une nouvelle façon de lire · Offre en préparation</Eyebrow>
-      <EditorialHeading className="mt-6 max-w-4xl">
-        Le Pass, <em className="text-champagne">à votre mesure.</em>
-      </EditorialHeading>
-      <p className="mt-7 max-w-2xl text-lg text-rose">
-        Trois niveaux d’accès imaginés pour accompagner chaque envie de lecture.
-        Les tarifs, quotas et avantages restent à confirmer.
+    <Container className="py-8 pb-16">
+      <Eyebrow>Abonnement</Eyebrow>
+      <h1 className="mt-2 font-serif text-[clamp(2.8rem,5vw,3.75rem)]">
+        Le Pass
+      </h1>
+      <p className="mb-6 font-serif text-2xl italic text-champagne">
+        Lisez sans compter.
       </p>
-      <div className="mt-16 grid gap-6 lg:grid-cols-3">
-        {plans.map((plan) => (
+      <div className="grid gap-[18px] lg:grid-cols-3">
+        {plans.map((p) => (
           <article
-            key={plan.id}
-            className="border-t border-copper bg-burgundy p-8"
+            key={p.code}
+            className={`flex flex-col rounded-[20px] border bg-burgundy p-6 ${p.code === 'ILLIMITE' ? 'border-copper' : 'border-wine'}`}
           >
-            <p className="text-xs uppercase tracking-[.25em] text-champagne">
-              Formule envisagée
+            <Eyebrow>{p.name}</Eyebrow>
+            <p className="mt-4 font-serif text-[38px] font-semibold text-champagne">
+              {p.price}
+              <span className="ml-1 font-sans text-sm font-normal text-rose">
+                / mois
+              </span>
             </p>
-            <h2 className="mt-4 font-serif text-4xl">{plan.name}</h2>
-            <p className="mt-5 font-serif text-3xl text-champagne">
-              {plan.priceMinor
-                ? `${formatCurrency(plan.priceMinor)} / mois`
-                : 'Sans abonnement'}
-            </p>
-            <p className="mt-2 text-xs text-rose">
-              {plan.priceMinor
-                ? 'Prix indicatif · non contractuel'
-                : 'Accès prévu · non actif'}
-            </p>
-            <ul className="mt-8 space-y-4 border-t border-wine pt-7 text-sm">
-              {plan.benefits.map((b) => (
-                <li key={b}>— {b}</li>
+            <ul className="my-6 flex-1 space-y-3 text-sm">
+              {p.benefits.map((b) => (
+                <li key={b} className="border-t border-wine pt-3">
+                  {b}
+                </li>
               ))}
             </ul>
-            <p className="mt-10 border border-wine px-4 py-3 text-center text-sm text-rose">
-              Souscription prochainement disponible
-            </p>
+            {active?.plan === p.code ? (
+              <p className="text-sm text-champagne">
+                Actif jusqu’au {active.expiresAt.toLocaleDateString('fr-DZ')}
+                {p.code === 'DECOUVERTE'
+                  ? ` · ${Math.max(0, 20 - active._count.readings)} lectures restantes`
+                  : ''}
+              </p>
+            ) : pending.find((o) => o.plan === p.code) ? (
+              <Link
+                className="text-sm text-champagne underline"
+                href={`/commande/${pending.find((o) => o.plan === p.code)!.id}`}
+              >
+                Commande en attente · Voir les instructions
+              </Link>
+            ) : (
+              <form action={createOrder}>
+                <input type="hidden" name="plan" value={p.code} />
+                <Button variant={p.variant}>Choisir {p.name}</Button>
+              </form>
+            )}
           </article>
         ))}
+        <article className="rounded-[20px] border border-wine bg-burgundy p-6">
+          <Eyebrow>Gratuit</Eyebrow>
+          <p className="mt-4 font-serif text-[38px] font-semibold text-champagne">
+            0 DA
+          </p>
+          <ul className="my-6 space-y-3 text-sm">
+            <li className="border-t border-wine pt-3">Presse du Kiosque.</li>
+            <li className="border-t border-wine pt-3">Extraits gratuits.</li>
+            <li className="border-t border-wine pt-3">
+              Achat à l’unité au Comptoir.
+            </li>
+          </ul>
+          <Link className="text-sm text-champagne underline" href="/kiosque">
+            Ouvrir le Kiosque
+          </Link>
+        </article>
       </div>
-      <section className="mt-20 max-w-3xl">
-        <h2 className="font-serif text-4xl">Questions fréquentes</h2>
-        <h3 className="mt-7 font-medium">Puis-je déjà souscrire ?</h3>
-        <p className="mt-2 text-rose">
-          Non. Les modalités du Pass et le catalogue éligible doivent encore
-          être confirmés.
-        </p>
-      </section>
+      <p className="mt-6 text-sm text-rose">
+        La souscription devient active après vérification et confirmation du
+        paiement.
+      </p>
     </Container>
   );
 }

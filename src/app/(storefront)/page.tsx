@@ -1,153 +1,249 @@
-import { ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
 import {
   Container,
-  EditorialHeading,
   Eyebrow,
   PrimaryButton,
   SecondaryButton,
-  SectionHeading,
-  PublicationCover,
 } from '@/components/shared/design';
-import { PressCard, PublicationCard } from '@/components/catalog/cards';
-import { listPublications } from '@/server/catalog';
+import { buttonVariants } from '@/components/ui/button';
+import { getCurrentUser } from '@/server/authorization';
+import { getDb } from '@/server/db';
+import { publicEditionWhere } from '@/server/edition-policy';
+import { formatCurrency } from '@/data/catalog';
+import { GuestSalon } from '@/components/reading/guest-salon';
 export const metadata = {
   title: 'Accueil',
   description: 'Quiosk, votre maison de lecture : presse, livres et magazines.',
 };
 export default async function Home() {
-  const [{ items: press }, { items: catalog }] = await Promise.all([
-    listPublications({}, 'presse'),
-    listPublications({}, 'comptoir'),
+  const db = getDb();
+  const user = await getCurrentUser();
+  const [press, catalog, progress, owned] = await Promise.all([
+    db.publicationIssue.findMany({
+      where: {
+        ...publicEditionWhere(),
+        accessClass: 'FREE',
+        publication: { type: 'PRESS', status: 'PUBLISHED' },
+      },
+      include: { publication: true },
+      orderBy: [{ editionDate: 'desc' }, { id: 'desc' }],
+      take: 3,
+    }),
+    db.publication.findMany({
+      where: {
+        status: 'PUBLISHED',
+        OR: [
+          { type: 'BOOK', accessClass: 'PAID', priceMinor: { gt: 0 }, documentAsset: { is: { format: 'pdf', deliveryType: 'authenticated', resourceType: 'image' } } },
+          {
+            type: 'MAGAZINE',
+            issues: {
+              some: {
+                ...publicEditionWhere(),
+                accessClass: 'PAID',
+                priceMinor: { gt: 0 },
+              },
+            },
+          },
+        ],
+      },
+      include: {
+        issues: {
+          where: { ...publicEditionWhere(), accessClass: 'PAID' },
+          orderBy: { editionDate: 'desc' },
+          take: 1,
+        },
+      },
+      take: 3,
+    }),
+    user
+      ? db.readingProgress.findMany({
+          where: { userId: user.id, publication: { status: 'PUBLISHED' } },
+          include: { publication: true },
+          orderBy: { updatedAt: 'desc' },
+          take: 3,
+        })
+      : Promise.resolve([]),
+    user
+      ? db.readingEntitlement.findMany({
+          where: { userId: user.id },
+          select: { publicationId: true, issueId: true },
+        })
+      : Promise.resolve([]),
   ]);
   return (
-    <>
-      <section className="overflow-hidden border-b border-wine py-16 sm:py-24">
-        <Container>
-          <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_.85fr]">
-            <div>
-              <Eyebrow>Votre maison de lecture</Eyebrow>
-              <EditorialHeading className="mt-7">
-                Lisez le monde <em className="text-champagne">chaque matin.</em>{' '}
-                Gardez les livres qui vous marquent.
-              </EditorialHeading>
-              <p className="mt-8 max-w-xl text-lg leading-relaxed text-rose">
-                La presse est offerte. Livres et magazines s’achètent à l’unité.
-                Votre salon de lecture vous attend, sur téléphone comme sur
-                tablette.
-              </p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <PrimaryButton href="/kiosque">
-                  Ouvrir le kiosque <ArrowUpRight className="ml-2 size-4" />
-                </PrimaryButton>
-                <SecondaryButton href="/comptoir">
-                  Entrer au Comptoir
-                </SecondaryButton>
+    <Container className="space-y-[22px] py-7 pb-16">
+      <section className="rounded-[20px] border border-wine bg-burgundy p-6 sm:p-10 lg:p-12">
+        <Eyebrow>Maison du Livre · Quiosk</Eyebrow>
+        <h1 className="my-3 font-serif text-[clamp(2.4rem,5vw,3.75rem)] font-semibold leading-[1.02]">
+          Lisez le monde chaque matin.
+          <br />
+          Gardez les livres qui vous marquent.
+        </h1>
+        <p className="mb-5 max-w-[600px] text-sm leading-relaxed text-rose">
+          La presse est offerte. Livres et magazines s’achètent à l’unité. Votre
+          salon de lecture vous attend, sur téléphone comme sur tablette.
+        </p>
+        <div className="flex flex-wrap gap-2.5">
+          <PrimaryButton href="/kiosque">Ouvrir le kiosque</PrimaryButton>
+          <SecondaryButton href="/comptoir">Entrer au comptoir</SecondaryButton>
+        </div>
+      </section>
+      <div className="grid gap-[18px] lg:grid-cols-3">
+        <section className="rounded-[20px] border border-wine bg-burgundy p-6">
+          <Eyebrow>Presse · Offert</Eyebrow>
+          <h2 className="mt-2 font-serif text-[28px] font-semibold">
+            Le Kiosque du Jour
+          </h2>
+          <p className="mb-3 font-serif text-xl italic text-champagne">
+            L’actualité, offerte chaque matin.
+          </p>
+          {press.length ? (
+            press.map((i) => (
+              <div
+                className="flex items-center gap-2 border-t border-wine py-3"
+                key={i.id}
+              >
+                <div className="min-w-0 flex-1">
+                  <b className="block font-serif text-[19px] leading-tight wrap-break-word">
+                    {i.publication.title}
+                  </b>
+                  <span className="text-xs text-rose">
+                    {i.editionLabel || i.issueNumber}
+                  </span>
+                </div>
+                <Link
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    size: 'sm',
+                  })}
+                  href={`/lire/${i.publicationId}?issue=${i.id}`}
+                >
+                  Lire
+                </Link>
               </div>
-              <p className="mt-5 text-xs text-rose">
-                Catalogue de démonstration · Lecture et achat prochainement
-                disponibles.
-              </p>
+            ))
+          ) : (
+            <p className="border-t border-wine py-4 text-sm text-rose">
+              Les prochaines éditions paraîtront ici.
+            </p>
+          )}
+        </section>
+        <section className="rounded-[20px] border border-wine bg-burgundy p-6">
+          <Eyebrow>Livres et magazines · À l’unité</Eyebrow>
+          <h2 className="mt-2 font-serif text-[28px] font-semibold">
+            Le Comptoir
+          </h2>
+          <p className="mb-3 font-serif text-xl italic text-champagne">
+            Ce qu’on aime, on le garde.
+          </p>
+          {catalog.length ? (
+            catalog.map((p) => {
+              const issue = p.type === 'MAGAZINE' ? p.issues[0] : null;
+              const price = issue?.priceMinor ?? p.priceMinor;
+              const bought = owned.some(
+                (o) =>
+                  o.publicationId === p.id &&
+                  (!issue || o.issueId === issue.id),
+              );
+              return (
+                <div
+                  className="flex items-center gap-2 border-t border-wine py-3"
+                  key={p.id}
+                >
+                  <div className="min-w-0 flex-1">
+                    <b className="block font-serif text-[19px] leading-tight wrap-break-word">
+                      {p.title}
+                    </b>
+                    <span className="font-serif text-lg text-champagne">
+                      {price ? formatCurrency(price) : ''}
+                    </span>
+                  </div>
+                  {bought ? (
+                    <span className="rounded-full border border-copper px-2 py-1 text-xs text-champagne">
+                      Acheté
+                    </span>
+                  ) : (
+                    <Link
+                      className={buttonVariants({
+                        variant: 'editorial',
+                        size: 'sm',
+                      })}
+                      href={
+                        issue
+                          ? `/publications/${p.slug}/editions/${issue.slug}`
+                          : `/publications/${p.slug}`
+                      }
+                    >
+                      Acheter
+                    </Link>
+                  )}
+                </div>
+              );
+            })
+          ) : (
+            <p className="border-t border-wine py-4 text-sm text-rose">
+              La sélection du Comptoir arrive bientôt.
+            </p>
+          )}
+        </section>
+        <section className="rounded-[20px] border border-wine bg-burgundy p-6">
+          <Eyebrow>Livres et magazines · Lecture</Eyebrow>
+          <h2 className="mt-2 font-serif text-[28px] font-semibold">
+            Mon Salon
+          </h2>
+          <p className="mb-3 font-serif text-xl italic text-champagne">
+            Reprenez là où vous vous êtes arrêté.
+          </p>
+          {!user ? (
+            <div className="border-t border-wine py-4">
+              <GuestSalon compact />
             </div>
-            {catalog.length >= 4 && (
-              <div className="relative mx-auto flex w-full max-w-[560px] items-end justify-center gap-3 pt-8">
-                <div className="w-[35%] -rotate-6 translate-y-4">
-                  <PublicationCover
-                    title={catalog[1].title}
-                    image={catalog[1].image}
-                  />
-                </div>
-                <div className="z-10 w-[46%] rotate-3">
-                  <PublicationCover
-                    title={catalog[0].title}
-                    image={catalog[0].image}
-                  />
-                </div>
-                <div className="w-[32%] -rotate-3 translate-y-7">
-                  <PublicationCover
-                    title={catalog[3].title}
-                    image={catalog[3].image}
-                  />
+          ) : progress.length ? (
+            progress.map((p) => (
+              <div
+                className="border-t border-wine py-3"
+                key={`${p.publicationId}-${p.issueId}`}
+              >
+                <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <b className="block font-serif text-[19px] leading-tight wrap-break-word">
+                      {p.publication.title}
+                    </b>
+                    <span className="text-xs text-rose">
+                      Page {p.page} · {p.bookmarkPages.length} marque-page
+                      {p.bookmarkPages.length > 1 ? 'x' : ''}
+                    </span>
+                  </div>
+                  <Link
+                    className={buttonVariants({
+                      variant: 'secondary',
+                      size: 'sm',
+                    })}
+                    href={`/lire/${p.publicationId}${p.issueId ? `?issue=${p.issueId}` : ''}`}
+                  >
+                    Reprendre
+                  </Link>
                 </div>
               </div>
-            )}
-          </div>
-        </Container>
-      </section>
-      <section className="py-20">
-        <Container>
-          <SectionHeading
-            eyebrow="Presse · Accès gratuit prévu"
-            title="Le Kiosque du Jour"
-            description="Six regards sur l’actualité. Éditions de démonstration, sans articles publiés."
-          />
-          <div className="grid gap-x-10 lg:grid-cols-2">
-            {press.slice(0, 4).map((p) => (
-              <PressCard key={p.id} publication={p} />
-            ))}
-          </div>
-          <SecondaryButton href="/kiosque">
-            Voir tout le kiosque
-          </SecondaryButton>
-        </Container>
-      </section>
-      <section className="bg-burgundy py-20">
-        <Container>
-          <SectionHeading
-            eyebrow="Livres et magazines · À l’unité"
-            title="Le Comptoir"
-            description="Des histoires à découvrir. Prix indicatifs issus de la maquette."
-          />
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {catalog.slice(0, 3).map((p) => (
-              <PublicationCard key={p.id} publication={p} />
-            ))}
-          </div>
-          <div className="mt-12">
-            <PrimaryButton href="/comptoir">Explorer le Comptoir</PrimaryButton>
-          </div>
-        </Container>
-      </section>
-      <section className="py-20">
-        <Container>
-          <div className="grid gap-12 border-t border-wine pt-12 md:grid-cols-3">
-            <div>
-              <Eyebrow>Mon Salon</Eyebrow>
-              <h2 className="mt-3 font-serif text-4xl">
-                Votre lecture, à votre rythme.
-              </h2>
-              <p className="my-5 text-rose">
-                Votre bibliothèque et la reprise de lecture seront accessibles
-                avec un compte, dans une prochaine phase.
+            ))
+          ) : (
+            <div className="border-t border-wine py-4">
+              <p className="mb-4 text-sm text-rose">
+                Votre première lecture vous attend.
               </p>
-              <SecondaryButton href="/salon">
-                Découvrir Mon Salon
+              <SecondaryButton href="/kiosque">
+                Découvrir le Kiosque
               </SecondaryButton>
             </div>
-            <div>
-              <Eyebrow>Le Pass</Eyebrow>
-              <h2 className="mt-3 font-serif text-4xl">
-                Un horizon de lecture.
-              </h2>
-              <p className="my-5 text-rose">
-                Trois formules envisagées ; tarifs et conditions restent à
-                confirmer.
-              </p>
-              <SecondaryButton href="/pass">Découvrir le Pass</SecondaryButton>
-            </div>
-            <div>
-              <Eyebrow>Espace auteurs</Eyebrow>
-              <h2 className="mt-3 font-serif text-4xl">
-                Votre plume, notre vitrine.
-              </h2>
-              <p className="my-5 text-rose">
-                Publiez, vendez, soyez lu. Un espace dédié aux voix qui font les
-                livres.
-              </p>
-              <SecondaryButton href="/auteurs">En savoir plus</SecondaryButton>
-            </div>
-          </div>
-        </Container>
+          )}
+        </section>
+      </div>
+      <section className="flex flex-wrap items-center gap-5 rounded-[20px] border border-wine bg-burgundy p-6 text-sm">
+        <Eyebrow>Votre maison de lecture</Eyebrow>
+        <span>1 · Découvrez la presse au Kiosque</span>
+        <span>2 · Choisissez au Comptoir</span>
+        <span>3 · Reprenez dans votre Salon</span>
       </section>
-    </>
+    </Container>
   );
 }

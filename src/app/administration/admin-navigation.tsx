@@ -7,6 +7,8 @@ import {
   Tags,
   Building2,
   Newspaper,
+  Users,
+  PenLine,
 } from 'lucide-react';
 import {
   SidebarMenu,
@@ -30,7 +32,11 @@ const links = [
     label: 'Numéros et éditions',
     icon: Newspaper,
   },
+  { href: '/administration/commandes', label: 'Commandes', icon: BookOpen },
+  { href: '/administration/pouls', label: 'Le Pouls', icon: LayoutDashboard },
   { href: '/administration/categories', label: 'Catégories', icon: Tags },
+  { href: '/administration/utilisateurs', label: 'Utilisateurs', icon: Users },
+  { href: '/administration/auteurs', label: 'Auteurs', icon: PenLine },
   {
     href: '/administration/editeurs',
     label: 'Maisons d’édition',

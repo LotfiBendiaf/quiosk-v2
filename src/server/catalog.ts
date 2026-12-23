@@ -12,7 +12,7 @@ const slugSchema = z
 export const searchSchema = z.object({
   q: z.string().trim().max(100).optional(),
   type: z.enum(['livre', 'magazine', 'presse']).optional(),
-  categorie: z.string().max(80).optional(),
+  categorie: z.string().trim().max(80).optional(),
   tri: z.enum(['titre', 'prix']).optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });
@@ -20,7 +20,8 @@ const include = {
   categories: { include: { category: true } },
   publisher: true,
   authors: { include: { author: true } },
-} as const;
+  issues: { where: publicEditionWhere(), orderBy: [{ editionDate: 'desc' as const }, { id: 'desc' as const }], take: 1 },
+} satisfies Prisma.PublicationInclude;
 function map(
   p: Prisma.PublicationGetPayload<{ include: typeof include }>,
 ): Publication {
@@ -48,8 +49,8 @@ function map(
     publisher: p.publisher
       ? { id: p.publisher.id, name: p.publisher.name }
       : undefined,
-    priceMinor: p.type === 'BOOK' ? (p.priceMinor ?? undefined) : undefined,
-    currency: p.type === 'BOOK' && p.currency === 'DZD' ? 'DZD' : undefined,
+    priceMinor: p.type === 'BOOK' ? (p.priceMinor ?? undefined) : p.type === 'MAGAZINE' && p.issues[0]?.accessClass === 'PAID' ? (p.issues[0].priceMinor ?? undefined) : undefined,
+    currency: p.type === 'BOOK' && p.currency === 'DZD' || p.type === 'MAGAZINE' && p.issues[0]?.currency === 'DZD' ? 'DZD' : undefined,
     language: 'fr',
     publishedAt: p.publishedAt?.toISOString(),
   };
@@ -59,7 +60,8 @@ export async function listPublications(
   type?: 'presse' | 'comptoir',
 ) {
   await connection();
-  const s = searchSchema.safeParse(raw);
+  const normalized = Object.fromEntries(Object.entries((raw ?? {}) as Record<string, unknown>).map(([key, value]) => [key, value === '' ? undefined : value]));
+  const s = searchSchema.safeParse(normalized);
   if (!s.success) return { items: [] as Publication[], count: 0, page: 1 };
   const { q, categorie, tri, page } = s.data;
   const where: Prisma.PublicationWhereInput = {
@@ -68,7 +70,7 @@ export async function listPublications(
       type === 'presse'
         ? 'PRESS'
         : type === 'comptoir'
-          ? { in: ['BOOK', 'MAGAZINE'] }
+          ? s.data.type === 'livre' ? 'BOOK' : s.data.type === 'magazine' ? 'MAGAZINE' : { in: ['BOOK', 'MAGAZINE'] }
           : s.data.type
             ? (
                 {
@@ -80,16 +82,19 @@ export async function listPublications(
             : undefined,
     categories:
       categorie && categorie !== 'Tous'
-        ? { some: { category: { name: categorie } } }
+        ? { some: { category: { slug: categorie } } }
         : undefined,
     OR: q
       ? [
           { title: { contains: q, mode: 'insensitive' } },
           { description: { contains: q, mode: 'insensitive' } },
           { attribution: { contains: q, mode: 'insensitive' } },
+          { authors: { some: { author: { displayName: { contains: q, mode: 'insensitive' } } } } },
+          { publisher: { is: { name: { contains: q, mode: 'insensitive' } } } },
         ]
       : undefined,
   };
+  where.AND = [{ OR: [{ type: 'BOOK', documentAsset: { is: { format: 'pdf', deliveryType: 'authenticated', resourceType: 'image' } } }, { type: { in: ['PRESS', 'MAGAZINE'] }, issues: { some: publicEditionWhere() } }] }];
   if (tri === 'prix') {
     // Recurring titles without a publicly eligible edition are excluded.
     const pricedWhere: Prisma.PublicationWhereInput = {
@@ -98,18 +103,11 @@ export async function listPublications(
         { type: 'BOOK' },
         { type: 'MAGAZINE', issues: { some: publicEditionWhere() } },
       ],
-      AND: where.OR ? [{ OR: where.OR }] : undefined,
+      AND: [...(Array.isArray(where.AND) ? where.AND : [where.AND!]), ...(where.OR ? [{ OR: where.OR }] : [])],
     };
     const rows = await getDb().publication.findMany({
       where: pricedWhere,
-      include: {
-        ...include,
-        issues: {
-          where: publicEditionWhere(),
-          orderBy: [{ editionDate: 'desc' }, { id: 'desc' }],
-          take: 1,
-        },
-      },
+      include,
     });
     rows.sort(
       (a, b) =>

@@ -1,4 +1,5 @@
 'use client';
+import { MediaUpload } from '@/components/media-upload';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
@@ -315,6 +316,9 @@ export function PublicationForm({
             </FieldDescription>
             {error('coverImage')}
           </Field>
+          <MediaUpload kind="cover" name="coverAssetId" onUrl={setCover} />
+          <MediaUpload kind="document" name="documentAssetId" />
+          <MediaUpload kind="preview" name="previewAssetId" />
           {cover && isTrustedCover(cover) && (
             <Image
               unoptimized
